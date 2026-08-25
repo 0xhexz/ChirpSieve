@@ -1,0 +1,289 @@
+{
+  "_meta": {
+    "description": "Golden evaluation set for the NL-to-query processor (DEEP_RESEARCH_QUERY_PROCESSOR.md #6). Each entry: a seller's natural-language service prompt, buyer tweets that a GOOD query plan must be able to reach (must_catch), and noise/seller tweets a GOOD plan should NOT match at plan level (must_reject). Scoring proxy is phrase-coverage, computed by evals/run_eval.py.",
+    "created": "2026-08-25",
+    "size": 20
+  },
+  "entries": [
+    {
+      "id": "podcast_editing",
+      "service_prompt": "People asking for help editing their podcast",
+      "must_catch": [
+        "anyone know a good podcast editor? my episodes are piling up",
+        "Looking for a podcast editor for our weekly show, budget available",
+        "need someone for podcast editing, my raw audio is a mess"
+      ],
+      "must_reject": [
+        "Just finished editing another episode solo! DM me for rates",
+        "Podcast editing is such tedious work, respect to editors",
+        "My podcast editor went on vacation so I'm holding the fort myself"
+      ]
+    },
+    {
+      "id": "youtube_video_editing",
+      "service_prompt": "Creators looking for someone to edit their YouTube videos",
+      "must_catch": [
+        "LF a YouTube video editor for 2 videos per week, gaming niche",
+        "who can edit my YouTube videos? I have style refs ready",
+        "ISO video editor for long form content, paid per project"
+      ],
+      "must_reject": [
+        "Edited 100+ YouTube videos this year, DM for my portfolio",
+        "video editors are criminally underpaid imo",
+        "learning video editing in Premiere right now, day 3"
+      ]
+    },
+    {
+      "id": "logo_design",
+      "service_prompt": "Small businesses needing a new logo",
+      "must_catch": [
+        "need a logo designer for our coffee shop rebrand",
+        "recommendations for a logo designer? startup on a tight timeline",
+        "hiring a logo designer, minimal style preferred"
+      ],
+      "must_reject": [
+        "Another logo delivered. Check my portfolio, link in bio",
+        "logo designers massively overcharge for simple marks",
+        "been doing logo design since 2015, seen it all"
+      ]
+    },
+    {
+      "id": "crm_migration",
+      "service_prompt": "Founders frustrated with their current CRM looking for help setting up a new one",
+      "must_catch": [
+        "we need help migrating from Salesforce to HubSpot, who can do this?",
+        "looking for someone to set up our CRM pipelines properly",
+        "our CRM is a mess, need a consultant to clean it up"
+      ],
+      "must_reject": [
+        "HubSpot partner here, we do migrations daily!",
+        "CRMs are all terrible honestly, pick your poison",
+        "spent all weekend fixing our sales pipeline myself"
+      ]
+    },
+    {
+      "id": "n8n_automation",
+      "service_prompt": "Businesses wanting custom workflow automations built with n8n",
+      "must_catch": [
+        "need an n8n expert to automate our invoice processing",
+        "who can build an n8n workflow connecting Shopify to Google Sheets?",
+        "looking for an automation developer, we live in Zapier hell"
+      ],
+      "must_reject": [
+        "n8n consultant accepting new clients, link in bio",
+        "automation is eating all the boring jobs lol",
+        "built my first automation today and I feel unstoppable"
+      ]
+    },
+    {
+      "id": "chatbot_build",
+      "service_prompt": "Companies looking for someone to build a customer support chatbot",
+      "must_catch": [
+        "need a developer to build a support chatbot trained on our docs",
+        "anyone know a good AI chatbot developer for a fintech app?",
+        "looking to hire a chatbot developer, four week timeline"
+      ],
+      "must_reject": [
+        "We build AI chatbots! Book a free demo below",
+        "chatbots still cannot replace humans tbh",
+        "played with GPT wrappers all weekend, wild times"
+      ]
+    },
+    {
+      "id": "freelance_web_dev",
+      "service_prompt": "Startup founders looking to hire a freelance web developer",
+      "must_catch": [
+        "looking for a freelance web developer for our MVP, cash plus equity",
+        "need a dev to fix our landing page speed ASAP",
+        "who can build a simple booking site for my clinic?"
+      ],
+      "must_reject": [
+        "Shipped another client site today, available for work!",
+        "the freelance web dev market is brutal right now",
+        "React or Vue for a side project? Asking for myself"
+      ]
+    },
+    {
+      "id": "seo_audit",
+      "service_prompt": "Local businesses wanting an SEO audit of their website",
+      "must_catch": [
+        "need someone to audit our website SEO, traffic dropped 40 percent",
+        "recommendations for an SEO consultant for a local business?",
+        "looking for SEO help, Google stopped ranking us overnight"
+      ],
+      "must_reject": [
+        "Free SEO audit template, download link in bio!",
+        "SEO is dead, it is all short video now",
+        "studying for my SEO certification exam"
+      ]
+    },
+    {
+      "id": "small_biz_bookkeeping",
+      "service_prompt": "Small business owners looking for a bookkeeper",
+      "must_catch": [
+        "need a bookkeeper for monthly cleanup, we are on QuickBooks",
+        "looking for a part time bookkeeper for my restaurant",
+        "anyone know a reliable bookkeeper? Receipts are everywhere"
+      ],
+      "must_reject": [
+        "Certified bookkeeper here, rates start at three hundred a month",
+        "bookkeeping software keeps getting pricier every year",
+        "finally organized my own books, took nine hours straight"
+      ]
+    },
+    {
+      "id": "social_media_management",
+      "service_prompt": "Brands looking to outsource their social media management",
+      "must_catch": [
+        "looking for a social media manager for three platforms, monthly retainer",
+        "need someone to run our Instagram and TikTok for our clothing brand",
+        "who manages your socials? I am drowning in content calendars"
+      ],
+      "must_reject": [
+        "We manage social accounts for brands, case studies in this thread",
+        "social media managers deserve way more credit",
+        "quit my social media job today, finally free"
+      ]
+    },
+    {
+      "id": "exec_ghostwriting",
+      "service_prompt": "Executives looking for a LinkedIn or Twitter ghostwriter",
+      "must_catch": [
+        "looking for a ghostwriter for my founder LinkedIn posts",
+        "need someone to write tweets in my voice, B2B founder here",
+        "who writes your LinkedIn content? Need one badly"
+      ],
+      "must_reject": [
+        "I ghostwrite for six founders, two spots open this month",
+        "ghostwriting still feels ethically weird to me",
+        "wrote thirty days of posts ahead, streak safe"
+      ]
+    },
+    {
+      "id": "voiceover_artist",
+      "service_prompt": "Podcasters and video creators needing voiceover artists",
+      "must_catch": [
+        "need a voiceover artist for ten explainer videos",
+        "looking for voiceover talent, warm tone, e-learning project",
+        "anyone know a good voiceover artist available this week?"
+      ],
+      "must_reject": [
+        "New VO demo reel dropped, book me through my website",
+        "voiceover rates have crashed because of AI tools",
+        "practicing voiceover scripts in my closet booth tonight"
+      ]
+    },
+    {
+      "id": "thumbnail_design",
+      "service_prompt": "YouTubers needing custom thumbnail designers",
+      "must_catch": [
+        "need a thumbnail designer, my click-through rate is dying",
+        "looking for a thumbnail designer who gets gaming aesthetics",
+        "recs for a YouTube thumbnail artist? Paying per pack"
+      ],
+      "must_reject": [
+        "Thumbnail portfolio below, twenty four hour delivery",
+        "thumbnails are eighty percent of the YouTube game",
+        "made my first viral thumbnail myself, no designer needed"
+      ]
+    },
+    {
+      "id": "virtual_assistant",
+      "service_prompt": "Busy founders looking for a virtual assistant",
+      "must_catch": [
+        "looking for a VA for inbox and calendar, ten hours a week",
+        "need a reliable virtual assistant for data entry, starts Monday",
+        "hiring a VA to handle research and CRM updates"
+      ],
+      "must_reject": [
+        "Reliable VA services, English fluent, DM open",
+        "virtual assistants will replace executive assistants in five years",
+        "onboarding my new VA today, wrote a giant SOP doc"
+      ]
+    },
+    {
+      "id": "notion_consulting",
+      "service_prompt": "Teams wanting help organizing their workflows in Notion",
+      "must_catch": [
+        "need a Notion consultant to structure our company wiki",
+        "looking for someone fluent in Notion databases for our sprint boards",
+        "who can set up Notion for our agency? Willing to pay well"
+      ],
+      "must_reject": [
+        "Notion templates shop, forty percent off this weekend only",
+        "the Notion versus Obsidian wars are exhausting",
+        "spent six hours building my personal Notion dashboard"
+      ]
+    },
+    {
+      "id": "ecom_email_marketing",
+      "service_prompt": "Ecommerce stores looking for email marketing help",
+      "must_catch": [
+        "looking for a Klaviyo specialist to fix our abandoned cart flows",
+        "need an email marketer for our DTC brand before Black Friday",
+        "who can audit our email flows? Open rates collapsed"
+      ],
+      "must_reject": [
+        "Email marketing agency here, we print revenue with flows",
+        "they said email was dead, meanwhile it drives our sales",
+        "unsubscribed from forty seven newsletters today"
+      ]
+    },
+    {
+      "id": "mobile_app_dev",
+      "service_prompt": "Non-technical founders wanting a mobile app built",
+      "must_catch": [
+        "need a developer to build my fitness app MVP, iOS first",
+        "looking for a mobile app developer, designs and specs are ready",
+        "anyone know an app developer who works with non-technical founders?"
+      ],
+      "must_reject": [
+        "App development studio here, featured twice on the App Store",
+        "building an app is the easy part, distribution is hard",
+        "learned SwiftUI this month, genuinely fun"
+      ]
+    },
+    {
+      "id": "legal_translation",
+      "service_prompt": "Companies needing legal document translation",
+      "must_catch": [
+        "urgent: need a certified translator for a contract this week",
+        "looking for legal document translation services into German",
+        "who translates patents? Need someone technical"
+      ],
+      "must_reject": [
+        "Sworn translator, fastest turnaround in the EU, book now",
+        "AI translation killed the industry, discuss",
+        "my bilingual brain hurts after translating all day"
+      ]
+    },
+    {
+      "id": "course_packaging",
+      "service_prompt": "Experts wanting help turning their knowledge into an online course",
+      "must_catch": [
+        "need someone to help me structure my expertise into a course",
+        "looking for a course consultant, camera-ready content already exists",
+        "who can build my online course platform? I have all the material"
+      ],
+      "must_reject": [
+        "Launch your course in thirty days, join my program, link below",
+        "online courses are saturated, build cohorts instead",
+        "filmed fourteen lessons today, completely exhausted"
+      ]
+    },
+    {
+      "id": "shopify_setup",
+      "service_prompt": "Retail brands moving to Shopify needing setup help",
+      "must_catch": [
+        "need a Shopify expert to migrate our WooCommerce store",
+        "looking for a developer to customize our Shopify theme",
+        "who can set up Shopify payments and shipping properly?"
+      ],
+      "must_reject": [
+        "Shopify experts for hire, five star rating, book now",
+        "Shopify fees are going up again, painful",
+        "migrated my store solo last month, never again"
+      ]
+    }
+  ]
+}

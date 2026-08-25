@@ -1,0 +1,346 @@
+{
+  "backend": "baseline",
+  "avg_catch_coverage": 0.37037037037037035,
+  "full_coverage_entries": 0,
+  "noise_violations": 0,
+  "extraction_failures": 2,
+  "rows": [
+    {
+      "id": "podcast_editing",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(\"need podcast editor\" OR \"looking for podcast editor\" OR \"hiring podcast editor\" OR \"who can edit podcast\" OR \"recs for podcast editor\" OR \"LF podcast editor\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need podcast editor",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for podcast editor",
+          "hiring podcast editor",
+          "who can edit podcast",
+          "recs for podcast editor",
+          "LF podcast editor"
+        ]
+      }
+    },
+    {
+      "id": "youtube_video_editing",
+      "error": "extraction_failed"
+    },
+    {
+      "id": "logo_design",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(\"need new logo\" OR \"looking for logo designer\" OR \"hiring logo designer\" OR \"who can design logo\" OR \"recs for logo designer\" OR \"LF logo designer\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need new logo",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for logo designer",
+          "hiring logo designer",
+          "who can design logo",
+          "recs for logo designer",
+          "LF logo designer"
+        ]
+      }
+    },
+    {
+      "id": "crm_migration",
+      "catch_coverage": 0.0,
+      "reject_violations": 0,
+      "query": "(\"need CRM setup\" OR \"looking for CRM consultant\" OR \"hiring CRM expert\" OR \"who can set up CRM\" OR \"recs for CRM consultant\" OR \"LF CRM specialist\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need CRM setup",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for CRM consultant",
+          "hiring CRM expert",
+          "who can set up CRM",
+          "recs for CRM consultant",
+          "LF CRM specialist"
+        ]
+      }
+    },
+    {
+      "id": "n8n_automation",
+      "error": "extraction_failed"
+    },
+    {
+      "id": "chatbot_build",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(\"need chatbot developer\" OR \"looking for chatbot developer\" OR \"hiring chatbot developer\" OR \"who can build chatbot\" OR \"recs for chatbot developer\" OR \"LF chatbot developer\") -giveaway -airdrop -whitelist -nft -is:retweet lang:en",
+      "plan": {
+        "keywords": "need chatbot developer",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for chatbot developer",
+          "hiring chatbot developer",
+          "who can build chatbot",
+          "recs for chatbot developer",
+          "LF chatbot developer"
+        ]
+      }
+    },
+    {
+      "id": "freelance_web_dev",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(\"need web developer\" OR \"looking for web developer\" OR \"hiring web developer\" OR \"who can build website\" OR \"recs for web developer\" OR \"LF web developer\" OR \"ISO web developer\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need web developer",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for web developer",
+          "hiring web developer",
+          "who can build website",
+          "recs for web developer",
+          "LF web developer",
+          "ISO web developer"
+        ]
+      }
+    },
+    {
+      "id": "seo_audit",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(\"need SEO audit\" OR \"looking for SEO expert\" OR \"hiring SEO agency\" OR \"who can do SEO\" OR \"recs for SEO audit\" OR \"LF SEO specialist\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need SEO audit",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for SEO expert",
+          "hiring SEO agency",
+          "who can do SEO",
+          "recs for SEO audit",
+          "LF SEO specialist"
+        ]
+      }
+    },
+    {
+      "id": "small_biz_bookkeeping",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(\"need a bookkeeper\" OR \"looking for bookkeeper\" OR \"hiring bookkeeper\" OR \"who can do bookkeeping\" OR \"recs for bookkeeper\" OR \"LF bookkeeper\" OR \"ISO bookkeeper\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need a bookkeeper",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for bookkeeper",
+          "hiring bookkeeper",
+          "who can do bookkeeping",
+          "recs for bookkeeper",
+          "LF bookkeeper",
+          "ISO bookkeeper"
+        ]
+      }
+    },
+    {
+      "id": "social_media_management",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(\"need social media manager\" OR \"looking for social media manager\" OR \"hiring social media manager\" OR \"who can manage socials\" OR \"recs for social media manager\" OR \"LF social media manager\" OR \"ISO social media manager\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need social media manager",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for social media manager",
+          "hiring social media manager",
+          "who can manage socials",
+          "recs for social media manager",
+          "LF social media manager",
+          "ISO social media manager"
+        ]
+      }
+    },
+    {
+      "id": "exec_ghostwriting",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(\"need LinkedIn ghostwriter\" OR \"looking for ghostwriter\" OR \"hiring twitter ghostwriter\" OR \"who can ghostwrite\" OR \"recs for ghostwriter\" OR \"LF ghostwriter\" OR \"ISO ghostwriter\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need LinkedIn ghostwriter",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for ghostwriter",
+          "hiring twitter ghostwriter",
+          "who can ghostwrite",
+          "recs for ghostwriter",
+          "LF ghostwriter",
+          "ISO ghostwriter"
+        ]
+      }
+    },
+    {
+      "id": "voiceover_artist",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(\"need voiceover artist\" OR \"looking for voiceover artist\" OR \"hiring voice actor\" OR \"who can do voiceover\" OR \"recs for voiceover\" OR \"LF voice artist\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need voiceover artist",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for voiceover artist",
+          "hiring voice actor",
+          "who can do voiceover",
+          "recs for voiceover",
+          "LF voice artist"
+        ]
+      }
+    },
+    {
+      "id": "thumbnail_design",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(\"need thumbnail designer\" OR \"looking for thumbnail designer\" OR \"hiring thumbnail designer\" OR \"who makes thumbnails\" OR \"recs for thumbnail designer\" OR \"LF thumbnail designer\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need thumbnail designer",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for thumbnail designer",
+          "hiring thumbnail designer",
+          "who makes thumbnails",
+          "recs for thumbnail designer",
+          "LF thumbnail designer"
+        ]
+      }
+    },
+    {
+      "id": "virtual_assistant",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(\"need virtual assistant\" OR \"looking for virtual assistant\" OR \"hiring virtual assistant\" OR \"recs for virtual assistant\" OR \"ISO virtual assistant\" OR \"LF virtual assistant\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need virtual assistant",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for virtual assistant",
+          "hiring virtual assistant",
+          "recs for virtual assistant",
+          "ISO virtual assistant",
+          "LF virtual assistant"
+        ]
+      }
+    },
+    {
+      "id": "notion_consulting",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(\"need Notion consultant\" OR \"looking for Notion expert\" OR \"hiring Notion consultant\" OR \"who can set up Notion\" OR \"recs for Notion consultant\" OR \"LF Notion expert\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need Notion consultant",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for Notion expert",
+          "hiring Notion consultant",
+          "who can set up Notion",
+          "recs for Notion consultant",
+          "LF Notion expert"
+        ]
+      }
+    },
+    {
+      "id": "ecom_email_marketing",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(\"need email marketer\" OR \"looking for email marketing\" OR \"hiring email marketer\" OR \"need Klaviyo expert\" OR \"recs for email marketing\" OR \"LF email marketer\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need email marketer",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for email marketing",
+          "hiring email marketer",
+          "need Klaviyo expert",
+          "recs for email marketing",
+          "LF email marketer"
+        ]
+      }
+    },
+    {
+      "id": "mobile_app_dev",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(\"need app developer\" OR \"looking for app developer\" OR \"hiring mobile developer\" OR \"who can build app\" OR \"recs for app developer\" OR \"LF app developer\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need app developer",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for app developer",
+          "hiring mobile developer",
+          "who can build app",
+          "recs for app developer",
+          "LF app developer"
+        ]
+      }
+    },
+    {
+      "id": "legal_translation",
+      "catch_coverage": 0.0,
+      "reject_violations": 0,
+      "query": "(\"need legal translation\" OR \"looking for legal translator\" OR \"hiring legal translator\" OR \"who can translate documents\" OR \"recs for legal translator\" OR \"ISO certified translator\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need legal translation",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for legal translator",
+          "hiring legal translator",
+          "who can translate documents",
+          "recs for legal translator",
+          "ISO certified translator"
+        ]
+      }
+    },
+    {
+      "id": "course_packaging",
+      "catch_coverage": 0.0,
+      "reject_violations": 0,
+      "query": "(\"create online course\" OR \"looking for course creator\" OR \"hiring course designer\" OR \"help creating online course\" OR \"recs for course creation\" OR \"LF course builder\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "create online course",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for course creator",
+          "hiring course designer",
+          "help creating online course",
+          "recs for course creation",
+          "LF course builder"
+        ]
+      }
+    },
+    {
+      "id": "shopify_setup",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(\"need Shopify expert\" OR \"looking for Shopify developer\" OR \"hiring Shopify expert\" OR \"who can build Shopify store\" OR \"recs for Shopify expert\" OR \"LF Shopify developer\" OR \"ISO Shopify designer\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need Shopify expert",
+        "intent_phrases": [],
+        "target_nouns": [],
+        "alternative_queries": [
+          "looking for Shopify developer",
+          "hiring Shopify expert",
+          "who can build Shopify store",
+          "recs for Shopify expert",
+          "LF Shopify developer",
+          "ISO Shopify designer"
+        ]
+      }
+    }
+  ]
+}

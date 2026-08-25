@@ -1,0 +1,22 @@
+[
+  {
+    "label": "AI workflow / automation clients",
+    "prompt": "people looking for someone to build custom AI workflows or automation for their business"
+  },
+  {
+    "label": "AI UGC video creators",
+    "prompt": "people asking for help creating UGC-style videos with AI"
+  },
+  {
+    "label": "Chatbot / assistant builders",
+    "prompt": "people who want to hire someone to build an AI chatbot or customer support assistant"
+  },
+  {
+    "label": "No-code / integration help",
+    "prompt": "people seeking help connecting their tools with no-code automations like Zapier or Make"
+  },
+  {
+    "label": "Data scraping / enrichment",
+    "prompt": "people looking for someone to scrape or enrich data for lead generation"
+  }
+]

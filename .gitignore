@@ -1,0 +1,19 @@
+# Secrets — NEVER commit
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+
+# Databases / cached data
+*.db
+data/
+
+# OS
+.DS_Store
+
+# Eval probe logs contain scraped tweet content — keep out of VCS
+evals/probe_logs/
