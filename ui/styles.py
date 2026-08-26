@@ -28,7 +28,6 @@ _THEMES = {
         "NOTE_BORDER": "#23262f",
         "NOTE_FG": "#b9bfcc",
         "INPUT_BG": "#101218",
-        "HOVER_BG": "#20242e",
     },
     "light": {
         "BG": "#f7f8fa",
@@ -47,7 +46,6 @@ _THEMES = {
         "NOTE_BORDER": "#e3e6ec",
         "NOTE_FG": "#3d4451",
         "INPUT_BG": "#ffffff",
-        "HOVER_BG": "#eef0f6",
     },
 }
 
@@ -92,21 +90,6 @@ _CSS_TEMPLATE = Template("""
         border: 1px solid $BORDER !important; border-radius: 8px !important;
     }
     div[data-testid="stSelectbox"] svg { fill: $MUTED; }
-
-    /* ================= Buttons ================= */
-    .stButton > button {
-        border-radius: 8px; border: 1px solid $BORDER;
-        background: $SURFACE; color: $TEXT;
-        transition: all .12s ease;
-    }
-    .stButton > button:hover {
-        border-color: $ACCENT; color: $ACCENT; background: $HOVER_BG;
-    }
-    .stButton > button[kind="primary"] {
-        background: $ACCENT; border-color: $ACCENT; color: #ffffff;
-    }
-    .stButton > button[kind="primary"]:hover { filter: brightness(1.08); color: #fff; }
-    .stButton > button:disabled { opacity: .55; color: $MUTED; }
 
     /* ================= Panels: status, expander, alert, code ================= */
     div[data-testid="stStatusWidget"], details[data-testid="stExpander"],
