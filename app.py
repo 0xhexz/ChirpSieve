@@ -145,6 +145,7 @@ def main() -> None:
                         label=f"Scoring tweets… {done}/{total}", expanded=True
                     )
 
+            failed = False
             try:
                 results = process_query(
                     user_prompt,
