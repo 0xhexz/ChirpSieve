@@ -154,87 +154,109 @@ def render_search_page() -> None:
             col.button(label, on_click=_fill, use_container_width=True)
 
     # Every search is live — history is an archive, never a replay source.
-    if st.button("Find leads", type="primary", use_container_width=True):
-        if not user_prompt.strip():
-            st.warning("Enter a search prompt first.")
-        elif not dates_ok:
-            pass  # the date-range error is already displayed above
-        else:
-            effective_service = service_description.strip() or user_prompt.strip()
+    #
+    # Two-phase button: phase 1 click flips running_search and reruns so the
+    # label/disabled state updates BEFORE the long pipeline blocks the thread.
+    running = st.session_state.get("running_search", False)
+    clicked = st.button(
+        "Searching…" if running else "Find leads",
+        type="primary",
+        use_container_width=True,
+        disabled=running,
+    )
+    if clicked:
+        st.session_state["running_search"] = True
+        st.rerun()
 
-            status = st.status("Starting live search…", expanded=True)
+    if running and not user_prompt.strip():
+        st.warning("Enter a search prompt first.")
+        st.session_state["running_search"] = False
+    elif running and not dates_ok:
+        # date-range error is already displayed above
+        st.session_state["running_search"] = False
 
-            def on_event(evt: dict) -> None:
-                stage = evt.get("stage")
-                if stage == "extract":
-                    status.write("Understanding your niche…")
-                elif stage == "plan":
-                    status.write(
-                        f"Plan ready — {evt['n_nouns']} keyword groups"
-                    )
-                    status.code(evt["query"])
-                elif stage == "fetch":
-                    status.update(label=f"Found {evt['count']} raw tweets")
-                    status.write(f"Fetched {evt['count']} raw tweets from X")
-                elif stage == "score":
-                    done, total = evt["done"], evt["total"]
-                    status.update(
-                        label=f"Scoring tweets… {done}/{total}", expanded=True
-                    )
+    should_run = (
+        running
+        and bool(user_prompt.strip())
+        and dates_ok
+    )
+    if should_run:
+        effective_service = service_description.strip() or user_prompt.strip()
 
-            failed = False
-            try:
-                results = process_query(
-                    user_prompt,
-                    effective_service,
-                    timeframe=timeframe_val,
-                    custom_start=custom_start,
-                    custom_end=custom_end,
-                    session_id=st.session_state["session_id"],
-                    progress=on_event,
+        status = st.status("Starting live search…", expanded=True)
+
+        def on_event(evt: dict) -> None:
+            stage = evt.get("stage")
+            if stage == "extract":
+                status.write("Understanding your niche…")
+            elif stage == "plan":
+                status.write(
+                    f"Plan ready — {evt['n_nouns']} keyword groups"
                 )
-                buyers = sum(
-                    1
-                    for t in results
-                    if not t.feed_excluded and t.intent_label == "seeking_help"
-                )
+                status.code(evt["query"])
+            elif stage == "fetch":
+                status.update(label=f"Found {evt['count']} raw tweets")
+                status.write(f"Fetched {evt['count']} raw tweets from X")
+            elif stage == "score":
+                done, total = evt["done"], evt["total"]
                 status.update(
-                    label=f"Done — {buyers} genuine buyers in feed",
-                    state="complete",
-                    expanded=False,
+                    label=f"Scoring tweets… {done}/{total}", expanded=True
                 )
-            except SearchError as se:
-                status.update(label="Search failed", state="error", expanded=False)
-                if se.stage == "extract":
-                    st.error(se.message)
-                else:
-                    st.error(f"Data source problem — {se.message}")
-                results, failed = [], True
-            except Exception as e:  # noqa: BLE001 — last-resort UI guard
-                status.update(label="Unexpected error", state="error", expanded=False)
-                msg = str(e)
-                if "401" in msg or "403" in msg:
-                    hint = "An API key was rejected. Check .env keys."
-                elif "429" in msg:
-                    hint = "Provider rate limit hit. Wait a minute and retry."
-                else:
-                    hint = "Something went wrong. Details are in the server log."
-                st.error(f"{hint} ({type(e).__name__})")
-                results, failed = [], True
 
-            if failed:
-                # Keep the previous feed hidden; an error is NOT 'empty market'.
-                st.session_state["results"] = []
-                st.session_state["last_search_failed"] = True
+        failed = False
+        try:
+            results = process_query(
+                user_prompt,
+                effective_service,
+                timeframe=timeframe_val,
+                custom_start=custom_start,
+                custom_end=custom_end,
+                session_id=st.session_state["session_id"],
+                progress=on_event,
+            )
+            buyers = sum(
+                1
+                for t in results
+                if not t.feed_excluded and t.intent_label == "seeking_help"
+            )
+            status.update(
+                label=f"Done — {buyers} genuine buyers in feed",
+                state="complete",
+                expanded=False,
+            )
+        except SearchError as se:
+            status.update(label="Search failed", state="error", expanded=False)
+            if se.stage == "extract":
+                st.error(se.message)
             else:
-                # Track usage stats for the sidebar.
-                st.session_state["search_count"] = (
-                    st.session_state.get("search_count", 0) + 1
-                )
-                st.session_state["last_source"] = "TwtAPI (Live)"
-                st.session_state["last_search_failed"] = False
-                # Persist results across reruns (filter/sort re-render).
-                st.session_state["results"] = results
+                st.error(f"Data source problem — {se.message}")
+            results, failed = [], True
+        except Exception as e:  # noqa: BLE001 — last-resort UI guard
+            status.update(label="Unexpected error", state="error", expanded=False)
+            msg = str(e)
+            if "401" in msg or "403" in msg:
+                hint = "An API key was rejected. Check .env keys."
+            elif "429" in msg:
+                hint = "Provider rate limit hit. Wait a minute and retry."
+            else:
+                hint = "Something went wrong. Details are in the server log."
+            st.error(f"{hint} ({type(e).__name__})")
+            results, failed = [], True
+
+        if failed:
+            # Keep the previous feed hidden; an error is NOT 'empty market'.
+            st.session_state["results"] = []
+            st.session_state["last_search_failed"] = True
+        else:
+            # Track usage stats for the sidebar.
+            st.session_state["search_count"] = (
+                st.session_state.get("search_count", 0) + 1
+            )
+            st.session_state["last_source"] = "TwtAPI (Live)"
+            st.session_state["last_search_failed"] = False
+            # Persist results across reruns (filter/sort re-render).
+            st.session_state["results"] = results
+        st.session_state["running_search"] = False
 
     # Feed rendering (fresh searches AND history Loads land here).
     saved_ids = {t.tweet_id for t in get_saved_leads()}
@@ -255,4 +277,3 @@ def render_search_page() -> None:
 
 if __name__ == "__main__":
     main()
-
