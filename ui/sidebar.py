@@ -47,12 +47,31 @@ def render_sidebar() -> None:
 
         st.divider()
 
+        # Exit affordance: only after an archived session was loaded.
+        # Placed ABOVE the history list so it is the first thing a user sees
+        # after Load — resets the feed back to a fresh search form.
+        if st.session_state.get("loaded_from_archive"):
+            if st.button("New Search", type="primary", use_container_width=True):
+                for k in ("results", "last_search_failed",
+                          "last_error_msg", "last_info_msg",
+                          "loaded_from_archive"):
+                    st.session_state.pop(k, None)
+                st.session_state["user_prompt"] = ""
+                st.session_state["service_description"] = ""
+                st.session_state["view"] = "search"
+
         _history_fragment()
 
 
-@st.fragment
 def _history_fragment() -> None:
-    """Search History panel; interactions stay scoped to this fragment."""
+    """Search History panel — plain function, NO fragment.
+
+    IMPORTANT: no @st.fragment here. With a fragment, clicking Load/Cancel
+    only reruns the sidebar, so the main-page feed never refreshes with the
+    loaded results and confirm-state changes can be lost in the browser.
+    on_click callbacks run BEFORE the script body, so arm/confirm/cancel
+    still take effect in a single click on a full-app rerun.
+    """
     searches = cache_manager.list_searches()
     st.header("Search History")
     st.caption("Saved permanently. Load or delete any time.")
