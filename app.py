@@ -245,6 +245,19 @@ def render_search_page() -> None:
                 # Persist results across reruns (filter/sort re-render).
                 st.session_state["results"] = results
 
+    # Feed rendering (fresh searches AND history Loads land here).
+    saved_ids = {t.tweet_id for t in get_saved_leads()}
+    results = st.session_state.get("results")
+    if results is None:
+        return
+    if results:
+        render_results_feed(results, saved_ids=saved_ids)
+    elif not st.session_state.get("last_search_failed"):
+        st.info(
+            "No relevant tweets found in this window. Try a wider timeframe "
+            "or rephrase the search."
+        )
+
 
 
 
