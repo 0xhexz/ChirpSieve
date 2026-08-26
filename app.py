@@ -270,6 +270,9 @@ def render_search_page() -> None:
 
             if st.button("Stop search"):
                 st.session_state["cancel_search"].set()
+                # Show the real in-progress state immediately instead of the
+                # stale "Scoring…" label while the worker unwinds (~1s).
+                st.session_state["search_label"] = "Stopping…"
 
             if terminal is None:
                 return  # keep polling next tick
