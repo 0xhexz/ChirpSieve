@@ -285,19 +285,24 @@ def compute_final_score(tweet: NormalizedTweet, ai_score: int) -> int:
 import concurrent.futures
 
 def classify_and_score(
-    tweets: list[NormalizedTweet], service_description: str
+    tweets: list[NormalizedTweet],
+    service_description: str,
+    progress_cb=None,
 ) -> list[NormalizedTweet]:
     """Run the full two-step classify-and-score pipeline.
 
     For each tweet: apply the heuristic pre-filter (spam short-circuits the LLM),
     run LLM deep analysis via micro-batching, compute the composite score, and set
-    ``is_spam``, ``intent_label``, ``reasoning`` (the 💡 AI Note) and
+    ``is_spam``, ``intent_label``, ``reasoning`` (the AI Note) and
     ``relevance_score`` in place. Returns non-spam tweets sorted by ``relevance_score``
     descending.
 
     Args:
         tweets: The normalized tweets to classify and score.
         service_description: What the user sells (passed to the LLM prompt).
+        progress_cb: Optional callable invoked from the calling thread as
+            micro-batches finish, as ``progress_cb(done, total)`` — lets the
+            UI show live scoring progress (as_completed runs in this thread).
 
     Returns:
         Non-spam tweets sorted by relevance_score (high → low).
@@ -324,10 +329,21 @@ def classify_and_score(
 
         # Stealth's limit is a DAILY CALL COUNT, not concurrency — so running
         # all micro-batches at once is free speed with identical results.
+        # as_completed() yields in THIS thread as futures land, so a progress
+        # callback here is safe for Streamlit (no cross-thread widget calls).
+        batch_sizes = [len(b) for b in batches]
+        done = 0
+        total = len(to_classify)
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, len(batches))) as executor:
-            batch_results = list(
-                executor.map(lambda b: classify_tweets_batch(b, service_description), batches)
-            )
+            future_to_size = {
+                executor.submit(classify_tweets_batch, b, service_description): n
+                for b, n in zip(batches, batch_sizes)
+            }
+            for future in concurrent.futures.as_completed(future_to_size):
+                done += future_to_size[future]
+                if progress_cb:
+                    progress_cb(done, total)
+            batch_results = [f.result() for f in future_to_size]
 
         analyses = [analysis for batch in batch_results for analysis in batch]
 

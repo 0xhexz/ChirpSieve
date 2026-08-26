@@ -319,6 +319,20 @@ def get_saved_leads() -> list[NormalizedTweet]:
         return []
 
 
+def delete_saved_lead(tweet_id: str) -> bool:
+    """Remove one saved lead by tweet id. True if a row was deleted."""
+    try:
+        with _connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM saved_leads WHERE tweet_id = ?", (tweet_id,)
+            )
+            conn.commit()
+            return cur.rowcount > 0
+    except sqlite3.Error as e:
+        logger.error(f"Failed to delete saved lead {tweet_id}: {e}")
+        return False
+
+
 def _dumps_list(items: list[str]) -> str:
     """Serialize a list of JSON strings into a single JSON array string."""
     return json.dumps(items)

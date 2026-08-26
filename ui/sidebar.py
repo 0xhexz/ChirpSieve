@@ -32,6 +32,23 @@ def render_sidebar() -> None:
 
         st.divider()
 
+        saved = cache_manager.get_saved_leads()
+        st.header(f"Saved Leads · {len(saved)}")
+        if not saved:
+            st.caption("Star a lead in the feed to keep it here forever.")
+        else:
+            for t in saved:
+                snippet = (t.content or "")[:70]
+                with st.expander(f"{t.author_name} — {t.relevance_score}/100"):
+                    st.write(t.content)
+                    if t.tweet_url:
+                        st.link_button("Open on X ↗", t.tweet_url)
+                    if st.button("Remove", key=f"unsave_{t.tweet_id}"):
+                        cache_manager.delete_saved_lead(t.tweet_id)
+                        st.rerun()
+
+        st.divider()
+
         st.header("Search History")
         st.caption("Saved permanently. Load or delete any time.")
 

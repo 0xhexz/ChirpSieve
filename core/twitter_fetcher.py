@@ -276,14 +276,25 @@ def fetch_tweets_twtapi(
             status = e.response.status_code if e.response is not None else "unknown"
             if status == 429:
                 logger.warning("TwtAPI rate limit hit (429). Returning collected results.")
-            elif status == 401:
-                logger.error("TwtAPI authentication failed (401). Check TWTAPI_KEY in .env")
-            else:
-                logger.error(f"TwtAPI HTTP error: {status}")
+                break  # soft failure — partial results are still useful
+            if status in (401, 403):
+                logger.error(f"TwtAPI authentication failed ({status}). Check TWTAPI_KEY in .env")
+                from core.errors import SearchError
+
+                raise SearchError(
+                    "fetch",
+                    "X data source rejected the API key "
+                    f"(HTTP {status}). Check TWTAPI_KEY in your .env file.",
+                )
+            logger.error(f"TwtAPI HTTP error: {status}")
             break
         except requests.exceptions.ConnectionError as e:
             logger.error(f"Network connection error contacting TwtAPI: {e}")
-            break
+            from core.errors import SearchError
+
+            raise SearchError(
+                "fetch", f"Could not reach the X data source — check your internet. ({e})"
+            )
         except requests.exceptions.Timeout:
             logger.warning(f"TwtAPI request timed out after {settings.TWTAPI_TIMEOUT}s.")
             break

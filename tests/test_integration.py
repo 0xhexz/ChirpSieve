@@ -192,9 +192,12 @@ def test_extraction_failure_returns_empty(mock_qp_client, mock_get, temp_db):
     )
     mock_qp_client.return_value = bad_client
 
-    results = process_query("gibberish prompt", "AI automation")
+    from core.errors import SearchError
 
-    assert results == []
+    # v2.6: plan failure is surfaced to the user, not swallowed as empty.
+    with pytest.raises(SearchError) as ei:
+        process_query("gibberish prompt", "AI automation")
+    assert ei.value.stage == "extract"
     # Fetch must never be reached when extraction fails.
     mock_get.assert_not_called()
 

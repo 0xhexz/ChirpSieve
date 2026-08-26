@@ -213,7 +213,7 @@ def _tweets_to_html_report(tweets: list[NormalizedTweet], query_title: str) -> s
 </html>"""
 
 
-def render_results_feed(tweets: list[NormalizedTweet]) -> None:
+def render_results_feed(tweets: list[NormalizedTweet], saved_ids=None) -> None:
     """Render the filter/export row and the scored tweet cards.
 
     The caller is responsible for having run ``process_query`` already; this
@@ -221,7 +221,10 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
 
     Args:
         tweets: The scored tweets to display.
+        saved_ids: Tweet ids already in the Saved Leads store (stars render
+            as 'Saved' and stay disabled).
     """
+    saved_ids = saved_ids or set()
     # --- Filter & export row (ARCHITECTURE.md §4.5) ---
     col1, col2 = st.columns([3, 2])
     with col1:
@@ -309,8 +312,19 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
     if not filtered:
         st.info("No tweets match the current filter. Lower the minimum score.")
     else:
+        from core.cache_manager import save_lead
+
         for tweet in filtered:
             render_tweet_card(tweet)
+            is_saved = tweet.tweet_id in saved_ids
+            if st.button(
+                "✓ Saved" if is_saved else "☆ Save this lead",
+                key=f"save_{tweet.tweet_id}",
+                disabled=is_saved,
+                use_container_width=True,
+            ):
+                save_lead(tweet, st.session_state.get("user_prompt", ""))
+                st.rerun()
 
     if hidden:
         with st.expander(

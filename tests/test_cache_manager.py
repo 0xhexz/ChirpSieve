@@ -221,3 +221,14 @@ def test_legacy_ttl_schema_is_migrated(monkeypatch):
     cached = cache_manager.get_cached_results("post-migration")
     assert [t.tweet_id for t in cached] == ["9"]
     conn.close()
+
+
+def test_delete_saved_lead_roundtrip(mem_db):
+    from core.cache_manager import delete_saved_lead, get_saved_leads, save_lead
+
+    t = _tweet("77")
+    save_lead(t, "test query")
+    assert len(get_saved_leads()) == 1
+    assert delete_saved_lead("77") is True
+    assert get_saved_leads() == []
+    assert delete_saved_lead("77") is False  # idempotent second call

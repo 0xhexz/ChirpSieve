@@ -6,6 +6,7 @@ External HTTP is fully mocked via requests.get — no network calls are made.
 from datetime import datetime
 from unittest.mock import MagicMock, patch
 
+import pytest
 import requests
 
 from core.data_models import NormalizedTweet, StructuredQuery
@@ -107,12 +108,15 @@ def test_fetch_429_rate_limit_returns_empty(mock_get, caplog):
 
 
 @patch("core.twitter_fetcher.requests.get")
-def test_fetch_401_auth_returns_empty(mock_get, caplog):
+def test_fetch_401_raises_search_error(mock_get, caplog):
+    from core.errors import SearchError
+
     mock_resp = MagicMock()
     mock_resp.raise_for_status.side_effect = _http_error(401)
     mock_get.return_value = mock_resp
-    with caplog.at_level("ERROR"):
-        assert fetch_tweets_twtapi("q") == []
+    with caplog.at_level("ERROR"), pytest.raises(SearchError) as ei:
+        fetch_tweets_twtapi("q")
+    assert ei.value.stage == "fetch"
     assert any("401" in r.message for r in caplog.records)
 
 
@@ -125,9 +129,13 @@ def test_fetch_other_http_error_returns_empty(mock_get):
 
 
 @patch("core.twitter_fetcher.requests.get")
-def test_fetch_connection_error_returns_empty(mock_get):
+def test_fetch_connection_error_raises_search_error(mock_get):
+    from core.errors import SearchError
+
     mock_get.side_effect = requests.exceptions.ConnectionError("down")
-    assert fetch_tweets_twtapi("q") == []
+    with pytest.raises(SearchError) as ei:
+        fetch_tweets_twtapi("q")
+    assert ei.value.stage == "fetch"
 
 
 @patch("core.twitter_fetcher.requests.get")

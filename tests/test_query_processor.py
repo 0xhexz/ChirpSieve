@@ -4,12 +4,14 @@ The OpenAI client is mocked at get_llm_client — no network calls are made.
 """
 
 import json
+
+import pytest
 from datetime import datetime
 from unittest.mock import MagicMock, patch
 
 import openai
 
-from core.data_models import StructuredQuery
+from core.data_models import NormalizedTweet, StructuredQuery
 from core.query_processor import (
     extract_structured_query,
     get_llm_client,
@@ -152,9 +154,13 @@ def test_extract_unexpected_error_returns_none(mock_get_client):
 # process_query — full pipeline
 # --------------------------------------------------------------------------- #
 @patch("core.query_processor.extract_structured_query")
-def test_process_query_returns_empty_when_extraction_fails(mock_extract):
+def test_process_query_raises_on_extraction_failure(mock_extract):
+    from core.errors import SearchError
+
     mock_extract.return_value = None
-    assert process_query("anything", "AI automation") == []
+    with pytest.raises(SearchError) as ei:
+        process_query("anything", "AI automation")
+    assert ei.value.stage == "extract"
 
 
 @patch("core.query_processor.save_results")
@@ -261,3 +267,48 @@ def test_process_query_returns_empty_when_no_tweets(
     mock_save.assert_not_called()
 
 
+
+
+@patch("core.query_processor.save_results")
+@patch("core.intent_classifier.classify_and_score")
+@patch("core.twitter_fetcher.fetch_for_query")
+@patch("core.query_processor.extract_structured_query")
+def test_process_query_emits_progress_events(
+    mock_extract, mock_fetch, mock_classify, mock_save
+):
+    """v2.6: progress callback receives extract/plan/fetch/score/save events."""
+    events = []
+
+    def cb(evt):
+        events.append(evt)
+
+    mock_extract.return_value = StructuredQuery(
+        keywords="x",
+        alternative_queries=[],
+        hashtags=[],
+        exclude_terms=[],
+        intent_description="y",
+    )
+    tweet = NormalizedTweet(
+        tweet_id="1",
+        author_name="A",
+        author_handle="a",
+        author_followers=10,
+        content="c",
+        created_at=datetime(2026, 8, 26, 10, 0, 0),
+        likes=0,
+        retweets=0,
+        tweet_url="u",
+        source="twtapi",
+    )
+    mock_fetch.return_value = [tweet]
+    mock_classify.return_value = [tweet]
+
+    process_query("p", "svc", progress=cb)
+
+    stages = [e["stage"] for e in events]
+    assert stages[0] == "extract"
+    assert "plan" in stages and "fetch" in stages and "save" in stages
+    # Scoring progress is forwarded into the classifier as a callable.
+    kwargs = mock_classify.call_args.kwargs
+    assert callable(kwargs.get("progress_cb"))

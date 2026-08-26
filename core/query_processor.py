@@ -237,6 +237,7 @@ def process_query(
     custom_start: date | str | None = None,
     custom_end: date | str | None = None,
     session_id: str = "",
+    progress=None,
 ) -> list[NormalizedTweet]:
     """Run the full search pipeline for a user prompt with timeframe filtering.
 
@@ -252,9 +253,20 @@ def process_query(
         custom_start: Optional start date for 'custom' timeframe.
         custom_end: Optional end date for 'custom' timeframe.
         session_id: Provenance tag stored with the search (UI session).
+        progress: Optional callable receiving stage events as dicts so the UI
+            can show live status. Events::
+                {"stage": "extract"}
+                {"stage": "plan", "query": str, "n_nouns": int}
+                {"stage": "fetch", "count": int}
+                {"stage": "score", "done": int, "total": int}
+                {"stage": "save"}
 
     Returns:
         A list of scored NormalizedTweet objects sorted by relevance.
+
+    Raises:
+        SearchError: When a stage fails in a way the user must hear about
+            ('extract' plan failure, or fetch-level auth/network errors).
     """
     # 1. Compute since_date and until_date based on timeframe
     today = datetime.now(timezone.utc).date()
@@ -274,29 +286,58 @@ def process_query(
             until_date = str(custom_end).strip()
 
     # Every search is LIVE — stored history is never replayed automatically.
+    from core.errors import SearchError
     from core.intent_classifier import classify_and_score
-    from core.twitter_fetcher import fetch_for_query
+    from core.twitter_fetcher import build_query_string, fetch_for_query
+
+    def emit(evt: dict) -> None:
+        if progress:
+            try:
+                progress(evt)
+            except Exception:  # a UI glitch must never kill the pipeline
+                logger.exception("progress callback failed")
 
     # 3. Extract a structured query from the natural-language prompt.
+    emit({"stage": "extract"})
     structured_query = extract_structured_query(user_prompt)
     if structured_query is None:
         logger.warning("process_query: could not build a structured query.")
-        return []
+        raise SearchError(
+            "extract",
+            "The AI could not turn that prompt into a search plan. "
+            "Try rephrasing it (e.g. 'people looking for a video editor').",
+        )
 
     # Inject timeframe date bounds into StructuredQuery
     structured_query.since_date = since_date
     structured_query.until_date = until_date
 
-    # 4. Fetch tweets from TwtAPI.
+    emit(
+        {
+            "stage": "plan",
+            "query": build_query_string(structured_query),
+            "n_nouns": len(getattr(structured_query, "target_nouns", []) or []),
+        }
+    )
+
+    # 4. Fetch tweets from TwtAPI (auth/network failures raise SearchError).
     tweets = fetch_for_query(structured_query)
     if not tweets:
         logger.info("process_query: no tweets returned from TwtAPI.")
         return []
+    emit({"stage": "fetch", "count": len(tweets)})
 
     # 5. Classify & score (returns non-spam, sorted by relevance desc).
-    scored = classify_and_score(tweets, service_description)
+    scored = classify_and_score(
+        tweets,
+        service_description,
+        progress_cb=lambda done, total: emit(
+            {"stage": "score", "done": done, "total": total}
+        ),
+    )
 
     # 6. Persist the scored results permanently (until the user deletes them).
+    emit({"stage": "save"})
     save_results(
         user_prompt.strip(),
         scored,
