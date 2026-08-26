@@ -238,9 +238,16 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
     else:
         filtered = sorted(filtered, key=lambda t: t.relevance_score, reverse=True)
 
-    header = f"### 🎯 Showing {len(filtered)} leads (out of {len(tweets)} total evaluated)"
+    # Complete accounting: shown + excluded + below-slider == total evaluated.
+    below_slider = len(candidates) - len(filtered)
+    header = f"### 🎯 Showing {len(filtered)} leads (out of {len(tweets)} evaluated)"
+    extras: list[str] = []
     if hidden:
-        header += f"  ·  🗂️ {len(hidden)} promotional/off-topic filtered"
+        extras.append(f"🗂️ {len(hidden)} promotional/off-topic")
+    if below_slider > 0:
+        extras.append(f"⚙️ {below_slider} below your {min_score}-score slider")
+    if extras:
+        header += "  ·  " + "  ·  ".join(extras)
     st.markdown(header)
 
 
