@@ -17,3 +17,6 @@ data/
 
 # Eval probe logs contain scraped tweet content — keep out of VCS
 evals/probe_logs/
+.verify*.py
+.verify*.py
+.dlg_repro.py

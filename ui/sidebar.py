@@ -1,16 +1,15 @@
 """Sidebar rendering (ARCHITECTURE.md §4.5).
 
-Sections: Usage Stats, Saved Leads shortcut, Search History.
+Sections: Usage Stats, Starred shortcut, Search History.
 Presentation-only — no external API calls (AGENT.md Rule 3).
 
-API keys are deliberately NOT editable from the UI: secrets must never be
-rendered into the browser (a password field still ships the value to the
-client). Edit the .env file directly — see README / .env.example.
+The History panel is a fragment. Its action buttons mutate session state
+via on_click CALLBACKS, which run BEFORE the fragment re-renders — so
+arm/confirm/cancel take effect in a single click without page flash.
+'Load' escalates to a full app rerun because it swaps the main-page feed.
 
-The History section runs as a ``st.fragment`` so its many small interactions
-(arming Delete, Cancel, typing the clear-all confirmation) redraw only this
-box instead of flashing the whole page. 'Load' is the one action that
-escalates to a full app rerun, because it swaps the main-page feed.
+Note: we deliberately use INLINE confirms instead of @st.dialog — calling
+a dialog from inside a fragment kept the modal stuck open on 1.62.
 """
 
 import streamlit as st
@@ -19,7 +18,7 @@ from core import cache_manager
 
 
 def render_sidebar() -> None:
-    """Render the sidebar: Usage Stats, Saved Leads link, History fragment."""
+    """Render the sidebar: Usage Stats, Starred link, History fragment."""
     with st.sidebar:
         searches = cache_manager.list_searches()
 
@@ -38,64 +37,22 @@ def render_sidebar() -> None:
         st.divider()
 
         saved = cache_manager.get_saved_leads()
-        st.header(f"\u2b50 Starred · {len(saved)}")
+        st.header(f"⭐ Starred · {len(saved)}")
         if st.button(
             f"View all starred ({len(saved)}) →",
             use_container_width=True,
         ):
             st.session_state["view"] = "saved"
-            st.rerun()
+            st.rerun(scope="app")
 
         st.divider()
-
-        # Exit affordance: only after an archived session was loaded.
-        if st.session_state.get("loaded_from_archive"):
-            if st.button("New Search", type="primary", use_container_width=True):
-                for k in ("results", "last_search_failed",
-                          "last_error_msg", "last_info_msg",
-                          "loaded_from_archive"):
-                    st.session_state.pop(k, None)
-                st.session_state["user_prompt"] = ""
-                st.session_state["service_description"] = ""
-                st.session_state["view"] = "search"
-                st.rerun()
 
         _history_fragment()
 
 
-@st.dialog("Delete this search?", width="small")
-def _confirm_delete(qh: str, title: str) -> None:
-    """Modal confirm for one search. Closes on either button."""
-    st.warning(f'Delete "**{title}**" permanently?')
-    c_del, c_no = st.columns(2)
-    if c_del.button("Delete", type="primary", use_container_width=True):
-        cache_manager.delete_search(qh)
-        st.rerun(scope="app")  # full rerun closes the dialog + refreshes list
-    if c_no.button("Cancel", use_container_width=True):
-        st.rerun(scope="app")
-
-
-@st.dialog("Clear all history?", width="small")
-def _confirm_clear_all(count: int) -> None:
-    """Modal type-to-confirm for wiping every stored search."""
-    st.warning(f"This deletes ALL {count} searches permanently.")
-    typed = st.text_input('Type "ChirpSieve" to confirm', key="clear_all_typed")
-    if st.button(
-        "Delete everything",
-        type="primary",
-        disabled=typed.strip() != "ChirpSieve",
-        use_container_width=True,
-    ):
-        cache_manager.clear_all_searches()
-        st.rerun(scope="app")
-
-
 @st.fragment
 def _history_fragment() -> None:
-    """Search History panel; interactions rerun only this fragment.
-
-    Re-enabled on Streamlit 1.62 — 1.38 had the sidebar double-click bug.
-    """
+    """Search History panel; interactions stay scoped to this fragment."""
     searches = cache_manager.list_searches()
     st.header("Search History")
     st.caption("Saved permanently. Load or delete any time.")
@@ -124,12 +81,43 @@ def _history_fragment() -> None:
     shown = searches[:15]
     scope_note = f" of {len(searches)}" if query_filter else ""
     st.caption(f"Latest {len(shown)}{scope_note}")
+    armed = st.session_state.setdefault("armed_delete", {})
+
+    # ---- callbacks: run BEFORE the fragment re-renders ----
+    def _arm(qh: str):
+        armed[qh] = True
+
+    def _cancel(qh: str):
+        armed.pop(qh, None)
+
+    def _confirm(qh: str):
+        cache_manager.delete_search(qh)
+        armed.pop(qh, None)
+
+    def _load(qh: str, query_text: str, service_description: str):
+        loaded = cache_manager.load_search(qh)
+        if loaded is not None:
+            st.session_state["loaded_from_archive"] = True
+            st.session_state["results"] = loaded
+            st.session_state["user_prompt"] = query_text
+            st.session_state["service_description"] = service_description
+            st.session_state["view"] = "search"
+
+    def _arm_clear_all():
+        st.session_state["confirm_clear_history"] = True
+
+    def _cancel_clear_all():
+        st.session_state["confirm_clear_history"] = False
+
+    def _delete_everything():
+        cache_manager.clear_all_searches()
+        st.session_state["confirm_clear_history"] = False
 
     for s in shown:
         title = (s["query_text"] or "untitled")[:40]
         created = (s["created_at"] or "")[:16].replace("T", " ")
         svc = s["service_description"]
-        meta = f"{created} · {s['n_results']} leads"
+        meta = f"{created} · {s["n_results"]} leads"
         if svc:
             meta += f" · {svc[:24]}"
         qh = s["query_hash"]
@@ -137,26 +125,55 @@ def _history_fragment() -> None:
         with st.container(border=True):
             st.markdown(f"**{title}**")
             st.caption(meta)
-            b_load, b_del = st.columns(2)
-            with b_load:
-                if st.button(
-                    "Load", key=f"load_{qh}", use_container_width=True
-                ):
-                    loaded = cache_manager.load_search(qh)
-                    if loaded is not None:
-                        st.session_state["loaded_from_archive"] = True
-                        st.session_state["results"] = loaded
-                        st.session_state["user_prompt"] = s["query_text"]
-                        st.session_state["service_description"] = s[
-                            "service_description"
-                        ]
-                        st.rerun(scope="app")  # swap main-page feed
-            with b_del:
-                if st.button(
-                    "Delete", key=f"del_{qh}", use_container_width=True
-                ):
-                    _confirm_delete(qh, title)
+            if armed.get(qh):
+                c_yes, c_no = st.columns(2)
+                c_yes.button(
+                    "Confirm",
+                    key=f"delok_{qh}",
+                    type="primary",
+                    use_container_width=True,
+                    on_click=_confirm,
+                    args=(qh,),
+                )
+                c_no.button(
+                    "Cancel",
+                    key=f"delno_{qh}",
+                    use_container_width=True,
+                    on_click=_cancel,
+                    args=(qh,),
+                )
+            else:
+                b_load, b_del = st.columns(2)
+                b_load.button(
+                    "Load",
+                    key=f"load_{qh}",
+                    use_container_width=True,
+                    on_click=_load,
+                    args=(qh, s["query_text"], svc),
+                )
+                b_del.button(
+                    "Delete",
+                    key=f"del_{qh}",
+                    use_container_width=True,
+                    on_click=_arm,
+                    args=(qh,),
+                )
 
-    # Nuclear option opens a modal with type-to-confirm.
-    if st.button("Clear all…"):
-        _confirm_clear_all(len(searches))
+    # Type-to-confirm nuclear option, inline in the same fragment.
+    if st.session_state.get("confirm_clear_history"):
+        st.warning(f"This deletes ALL {len(searches)} searches permanently.")
+        typed = st.text_input('Type "ChirpSieve" to confirm', key='clear_all_typed')
+        c_yes, c_no = st.columns(2)
+        c_yes.button(
+            "Delete everything",
+            type="primary",
+            disabled=typed.strip() != "ChirpSieve",
+            use_container_width=True,
+            on_click=_delete_everything,
+        )
+        c_no.button(
+            "Cancel",
+            use_container_width=True,
+            on_click=_cancel_clear_all,
+        )
+    elif st.button("Clear all…", on_click=_arm_clear_all): st.session_state["confirm_clear_history"] = True
