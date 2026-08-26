@@ -105,23 +105,24 @@ def render_tweet_card(tweet: NormalizedTweet, is_saved: bool = False) -> None:
         {note_html}
     </div>
     """
-    st.markdown(card_html, unsafe_allow_html=True)
+    # Card + small bookmark star OUTSIDE on the right. Gold = saved (toggle).
+    c_card, c_star = st.columns([11, 1])
+    with c_card:
+        st.markdown(card_html, unsafe_allow_html=True)
+    with c_star:
+        st.markdown('<div class="star-top"></div>', unsafe_allow_html=True)
+        if st.button(
+            "\u2b50" if is_saved else "\u2606",
+            key=f"bm_{tweet.tweet_id}",
+            help=("Saved - click to remove" if is_saved else "Save this lead"),
+        ):
+            from core.cache_manager import delete_saved_lead, save_lead
 
-    # Compact bookmark row hugging the card's right edge (original design).
-    if is_saved:
-        _, btn = st.columns([3.4, 1])
-        with btn:
-            st.button("★ Saved", key=f"saved_{tweet.tweet_id}", disabled=True,
-                      use_container_width=True)
-    else:
-        _, btn = st.columns([3.4, 1])
-        with btn:
-            if st.button("☆ Save", key=f"save_{tweet.tweet_id}",
-                         use_container_width=True):
-                from core.cache_manager import save_lead
-
+            if is_saved:
+                delete_saved_lead(tweet.tweet_id)
+            else:
                 save_lead(tweet, st.session_state.get("user_prompt", ""))
-                st.rerun()
+            st.rerun()
 
 
 import json
@@ -232,18 +233,11 @@ def _tweets_to_html_report(tweets: list[NormalizedTweet], query_title: str) -> s
 
 
 def render_saved_view(saved: list[NormalizedTweet]) -> None:
-    """Render the Saved Leads view on the main page (read + remove)."""
-    from core.cache_manager import delete_saved_lead
+    """Render the Saved Leads page: each lead as a full card.
 
+    The gold star beside a card un-saves it (same toggle as the feed)."""
     for t in saved:
         render_tweet_card(t, is_saved=True)
-        _, btn = st.columns([3.4, 1])
-        with btn:
-            if st.button(
-                "Remove", key=f"rmv_{t.tweet_id}", use_container_width=True
-            ):
-                delete_saved_lead(t.tweet_id)
-                st.rerun()
 
 
 def render_results_feed(

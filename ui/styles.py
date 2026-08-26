@@ -171,6 +171,8 @@ _CSS_TEMPLATE = Template("""
         color: $ACCENT_SOFT; margin-right: 8px; text-transform: uppercase;
     }
 
+    .star-top { height: 10px; }
+
     .example-hint { color: $MUTED; font-size: .85rem; margin: 4px 0 6px 0; }
 
     @media print {
