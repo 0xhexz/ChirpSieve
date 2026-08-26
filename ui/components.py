@@ -220,7 +220,7 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
 
     # Feed-exclusion policy (docs/PROJECT_DECISIONS.md 2026-08-25): confident
     # promotional/off-topic tweets leave the MAIN feed but are never destroyed
-    # — they remain visible under an expander and inside CSV (All Tweets).
+    # — they remain viewable under the expander, never exported.
     hidden = [t for t in tweets if t.feed_excluded]
     candidates = [t for t in tweets if not t.feed_excluded]
 
@@ -264,12 +264,6 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
         with st.expander(
             f"🗂️ Filtered out ({len(hidden)} promotional/off-topic) — nothing is lost, just de-prioritized"
         ):
-            st.caption(
-                "These were classified as sellers or off-topic with high confidence. "
-                "If a genuine buyer was mislabelled here, lower the Minimum Score "
-                "slider is not needed — they are listed below and always included "
-                "in the CSV (All Tweets) export."
-            )
             for tweet in sorted(hidden, key=lambda t: t.relevance_score, reverse=True):
                 render_tweet_card(tweet)
 
