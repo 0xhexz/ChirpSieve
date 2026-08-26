@@ -85,6 +85,11 @@ Output shape is identical either way.
    what they want DONE ("need help structuring my course"), not your job
    description. If the niche's buyer asks for a person ("editor", "developer"),
    the person-title IS correct; if they ask for an outcome, use outcome words.
+9. AMBIGUITY GUARD: if a noun is an everyday word that also means unrelated
+   things elsewhere ("mixing", "apple", "python", "casting", "development",
+   "bootcamp"), NEVER emit it alone — always emit the domain-specific form
+   buyers use ("mix and master", "mixing engineer", "iOS developer"). A bare
+   ambiguous word matches other domains entirely and wastes search quota.
 
 ## GOOD example
 User: "I edit YouTube shorts and reels for creators"
