@@ -254,4 +254,23 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
         use_container_width=False,
     )
 
+    if not filtered:
+        st.info("No tweets match the current filter. Lower the minimum score.")
+    else:
+        for tweet in filtered:
+            render_tweet_card(tweet, is_saved=tweet.tweet_id in saved_ids)
+
+    if hidden:
+        with st.expander(
+            f"🗂️ Filtered out ({len(hidden)} promotional/off-topic) — nothing is lost, just de-prioritized"
+        ):
+            st.caption(
+                "These were classified as sellers or off-topic with high confidence. "
+                "If a genuine buyer was mislabelled here, lower the Minimum Score "
+                "slider is not needed — they are listed below and always included "
+                "in the CSV (All Tweets) export."
+            )
+            for tweet in sorted(hidden, key=lambda t: t.relevance_score, reverse=True):
+                render_tweet_card(tweet)
+
 
