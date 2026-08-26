@@ -91,36 +91,33 @@ def render_tweet_card(tweet: NormalizedTweet, is_saved: bool = False) -> None:
         else ""
     )
 
-    body_html = f"""
-    <span class="chirp-badge score-{tier}">{tweet.relevance_score}/100</span><span class="chirp-chip {chip_class}">{chip_label}</span>
-    <div class="chirp-author">{author_name}
-        <span class="chirp-handle">@{author_handle} · {followers_str} followers</span>
+    card_html = f"""
+    <div class="chirp-card score-{tier}">
+        <span class="chirp-badge score-{tier}">{tweet.relevance_score}/100</span><span class="chirp-chip {chip_class}">{chip_label}</span>
+        <div class="chirp-author">{author_name}
+            <span class="chirp-handle">@{author_handle} · {followers_str} followers</span>
+        </div>
+        <div class="chirp-content">{content}</div>
+        <div class="chirp-meta">{_relative_time(tweet.created_at)}
+            &nbsp;·&nbsp; {tweet.likes} likes &nbsp;·&nbsp; {tweet.retweets} reposts
+            &nbsp;·&nbsp; <a href="{tweet_url}" target="_blank">Open on X ↗</a>
+        </div>
+        {note_html}
     </div>
-    <div class="chirp-content">{content}</div>
-    <div class="chirp-meta">{_relative_time(tweet.created_at)}
-        &nbsp;·&nbsp; {tweet.likes} likes &nbsp;·&nbsp; {tweet.retweets} reposts
-        &nbsp;·&nbsp; <a href="{tweet_url}" target="_blank">Open on X ↗</a>
-    </div>
-    {note_html}
     """
+    st.markdown(card_html, unsafe_allow_html=True)
 
-    # Bordered container = card frame (main area only — see styles.py);
-    # the bookmark star lives INSIDE, top-right, unambiguously per card.
-    with st.container(border=True):
-        st.markdown(
-            f'<div class="tier-bar score-{tier}"></div>', unsafe_allow_html=True
-        )
-        c_main, c_act = st.columns([9, 1])
-        with c_main:
-            st.markdown(body_html, unsafe_allow_html=True)
-        with c_act:
-            if st.button(
-                "★" if is_saved else "☆",
-                key=f"save_{tweet.tweet_id}",
-                disabled=is_saved,
-                use_container_width=True,
-                help="Save this lead" if not is_saved else "Already saved",
-            ):
+    # Compact bookmark row hugging the card's right edge (original design).
+    if is_saved:
+        _, btn = st.columns([3.4, 1])
+        with btn:
+            st.button("★ Saved", key=f"saved_{tweet.tweet_id}", disabled=True,
+                      use_container_width=True)
+    else:
+        _, btn = st.columns([3.4, 1])
+        with btn:
+            if st.button("☆ Save", key=f"save_{tweet.tweet_id}",
+                         use_container_width=True):
                 from core.cache_manager import save_lead
 
                 save_lead(tweet, st.session_state.get("user_prompt", ""))

@@ -124,25 +124,20 @@ _CSS_TEMPLATE = Template("""
     hr { border-color: $BORDER !important; }
 
 
-    /* ================= Tweet cards =================
-       Card frame = bordered container, styled ONLY in the main area.
-       Sidebar keeps its own neutral look (scoped override below) so the
-       history rows never get sucked into card styling again. */
-    div[data-testid="stVerticalBlockBorderWrapper"] {
-        background: $CARD !important;
-        border: 1px solid $BORDER !important;
-        border-radius: 10px !important;
+    /* ================= Tweet cards ================= */
+    .chirp-card {
+        background: $CARD;
+        border: 1px solid $BORDER;
+        border-left: 3px solid #3a3f4d;
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        transition: border-color .15s ease;
     }
-    section[data-testid="stSidebar"] div[data-testid="stVerticalBlockBorderWrapper"] {
-        background: $SURFACE !important;
-        border-color: $BORDER !important;
-        border-radius: 8px !important;
-    }
-
-    .tier-bar { height: 3px; border-radius: 3px; width: 42px; margin-bottom: 8px; }
-    .tier-bar.score-high { background: #2ecc71; }
-    .tier-bar.score-medium { background: #f1c40f; }
-    .tier-bar.score-low { background: #e94560; }
+    .chirp-card:hover { border-color: $MUTED; }
+    .chirp-card.score-high   { border-left-color: #2ecc71; }
+    .chirp-card.score-medium { border-left-color: #f1c40f; }
+    .chirp-card.score-low    { border-left-color: #e94560; }
 
     .chirp-badge {
         display: inline-block; font-weight: 700; font-size: .8rem;
