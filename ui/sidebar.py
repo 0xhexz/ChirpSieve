@@ -113,10 +113,12 @@ def _history_fragment() -> None:
                 ):
                     cache_manager.delete_search(qh)
                     armed.pop(qh, None)
+                    st.rerun()
                 if c_no.button(
                     "Cancel", key=f"delno_{qh}", use_container_width=True
                 ):
                     armed.pop(qh, None)
+                    st.rerun()
             else:
                 b_load, b_del = st.columns(2)
                 with b_load:
@@ -135,7 +137,8 @@ def _history_fragment() -> None:
                     if st.button(
                         "Delete", key=f"del_{qh}", use_container_width=True
                     ):
-                        armed[qh] = True  # fragment reruns itself — no flash
+                        armed[qh] = True
+                        st.rerun()
 
     # Type-to-confirm for the nuclear option: no stray click or accidental
     # Enter press can wipe the permanent archive.
@@ -152,7 +155,10 @@ def _history_fragment() -> None:
         ):
             cache_manager.clear_all_searches()
             st.session_state["confirm_clear_history"] = False
+            st.rerun()
         if c_no.button("Cancel", use_container_width=True):
             st.session_state["confirm_clear_history"] = False
+            st.rerun()
     elif st.button("Clear all…"):
         st.session_state["confirm_clear_history"] = True
+        st.rerun()
