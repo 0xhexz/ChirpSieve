@@ -55,14 +55,16 @@ _INTENT_CHIP = {
 }
 
 
-def render_tweet_card(tweet: NormalizedTweet) -> None:
+def render_tweet_card(tweet: NormalizedTweet, is_saved: bool = False) -> None:
     """Render one tweet card.
 
     Shows the score badge, an intent chip (Buyer / Chat), author line,
     content, engagement/timestamp meta, the AI note, and an X link.
+    The star bookmark button sits INSIDE the card frame, top-right.
 
     Args:
         tweet: The scored tweet to render.
+        is_saved: Already in the Saved Leads store (star renders disabled).
     """
     tier = _score_tier(tweet.relevance_score)
     chip_label, chip_class = _INTENT_CHIP.get(
@@ -89,21 +91,39 @@ def render_tweet_card(tweet: NormalizedTweet) -> None:
         else ""
     )
 
-    card_html = f"""
-    <div class="chirp-card score-{tier}">
-        <span class="chirp-badge score-{tier}">{tweet.relevance_score}/100</span><span class="chirp-chip {chip_class}">{chip_label}</span>
-        <div class="chirp-author">{author_name}
-            <span class="chirp-handle">@{author_handle} · {followers_str} followers</span>
-        </div>
-        <div class="chirp-content">{content}</div>
-        <div class="chirp-meta">{_relative_time(tweet.created_at)}
-            &nbsp;·&nbsp; {tweet.likes} likes &nbsp;·&nbsp; {tweet.retweets} reposts
-            &nbsp;·&nbsp; <a href="{tweet_url}" target="_blank">Open on X ↗</a>
-        </div>
-        {note_html}
+    body_html = f"""
+    <span class="chirp-badge score-{tier}">{tweet.relevance_score}/100</span><span class="chirp-chip {chip_class}">{chip_label}</span>
+    <div class="chirp-author">{author_name}
+        <span class="chirp-handle">@{author_handle} · {followers_str} followers</span>
     </div>
+    <div class="chirp-content">{content}</div>
+    <div class="chirp-meta">{_relative_time(tweet.created_at)}
+        &nbsp;·&nbsp; {tweet.likes} likes &nbsp;·&nbsp; {tweet.retweets} reposts
+        &nbsp;·&nbsp; <a href="{tweet_url}" target="_blank">Open on X ↗</a>
+    </div>
+    {note_html}
     """
-    st.markdown(card_html, unsafe_allow_html=True)
+
+    # Bordered container = the card frame (theme-aware); the star button lives
+    # INSIDE it, top-right, exactly like a bookmark affordance.
+    with st.container(border=True):
+        st.markdown(f'<div class="tier-bar score-{tier}"></div>', unsafe_allow_html=True)
+        c_main, c_act = st.columns([9, 1])
+        with c_main:
+            st.markdown(body_html, unsafe_allow_html=True)
+        with c_act:
+            st.markdown('<div class="star-spacer"></div>', unsafe_allow_html=True)
+            if st.button(
+                "★" if is_saved else "☆",
+                key=f"save_{tweet.tweet_id}",
+                disabled=is_saved,
+                use_container_width=True,
+                help="Save this lead",
+            ):
+                from core.cache_manager import save_lead
+
+                save_lead(tweet, st.session_state.get("user_prompt", ""))
+                st.rerun()
 
 
 import json
@@ -218,7 +238,7 @@ def render_saved_view(saved: list[NormalizedTweet]) -> None:
     from core.cache_manager import delete_saved_lead
 
     for t in saved:
-        render_tweet_card(t)
+        render_tweet_card(t, is_saved=True)
         _, btn = st.columns([3.4, 1])
         with btn:
             if st.button(
@@ -229,7 +249,7 @@ def render_saved_view(saved: list[NormalizedTweet]) -> None:
 
 
 def render_results_feed(
-    tweets: list[NormalizedTweet], saved_ids=None, show_save: bool = True
+    tweets: list[NormalizedTweet], saved_ids=None
 ) -> None:
     """Render the filter/export row and the scored tweet cards.
 
@@ -329,22 +349,8 @@ def render_results_feed(
     if not filtered:
         st.info("No tweets match the current filter. Lower the minimum score.")
     else:
-        from core.cache_manager import save_lead
-
         for tweet in filtered:
-            render_tweet_card(tweet)
-            if show_save:
-                is_saved = tweet.tweet_id in saved_ids
-                _, btn = st.columns([3.4, 1])
-                with btn:
-                    if st.button(
-                        "✓ Saved" if is_saved else "☆ Save",
-                        key=f"save_{tweet.tweet_id}",
-                        disabled=is_saved,
-                        use_container_width=True,
-                    ):
-                        save_lead(tweet, st.session_state.get("user_prompt", ""))
-                        st.rerun()
+            render_tweet_card(tweet, is_saved=tweet.tweet_id in saved_ids)
 
     if hidden:
         with st.expander(

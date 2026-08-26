@@ -34,7 +34,12 @@ def render_sidebar() -> None:
 
         saved = cache_manager.get_saved_leads()
         st.header(f"Saved Leads · {len(saved)}")
-        st.caption("Open the ⭐ Saved tab on the main page to view or remove.")
+        if st.button(
+            f"View all saved leads ({len(saved)}) →",
+            use_container_width=True,
+        ):
+            st.session_state["view"] = "saved"
+            st.rerun()
 
         st.divider()
 
