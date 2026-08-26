@@ -122,17 +122,20 @@ _CSS_TEMPLATE = Template("""
        and labels stay visible on the dark sidebar (native ones vanish).
        Covers plain, download (export CSV/JSON/HTML) and link buttons. */
     .stButton > button:not([kind="primary"]),
+    .stButton > button[kind="secondary"],
+    [data-testid="stBaseButton-secondary"],
     [data-testid="stDownloadButton"] > button,
     [data-testid="stLinkButton"] > button {
-        background: $SURFACE;
-        border: 1px solid $BORDER;
-        color: $TEXT;
+        background: $SURFACE !important;
+        border: 1px solid $BORDER !important;
+        color: $TEXT !important;
     }
     .stButton > button:not([kind="primary"]):hover,
+    [data-testid="stBaseButton-secondary"]:hover,
     [data-testid="stDownloadButton"] > button:hover,
     [data-testid="stLinkButton"] > button:hover {
-        border-color: $ACCENT;
-        color: $ACCENT;
+        border-color: $ACCENT !important;
+        color: $ACCENT !important;
     }
     /* Bookmark star: bigger glyph, centered */
     .stButton > button {
