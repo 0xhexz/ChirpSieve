@@ -53,6 +53,33 @@ def render_sidebar() -> None:
         _history_fragment()
 
 
+@st.dialog("Delete this search?", width="small")
+def _confirm_delete(qh: str, title: str) -> None:
+    """Modal confirm for one search. Closes on either button."""
+    st.warning(f'Delete "**{title}**" permanently?')
+    c_del, c_no = st.columns(2)
+    if c_del.button("Delete", type="primary", use_container_width=True):
+        cache_manager.delete_search(qh)
+        st.rerun()
+    if c_no.button("Cancel", use_container_width=True):
+        st.rerun()
+
+
+@st.dialog("Clear all history?", width="small")
+def _confirm_clear_all(count: int) -> None:
+    """Modal type-to-confirm for wiping every stored search."""
+    st.warning(f"This deletes ALL {count} searches permanently.")
+    typed = st.text_input('Type "ChirpSieve" to confirm', key="clear_all_typed")
+    if st.button(
+        "Delete everything",
+        type="primary",
+        disabled=typed.strip() != "ChirpSieve",
+        use_container_width=True,
+    ):
+        cache_manager.clear_all_searches()
+        st.rerun()
+
+
 def _history_fragment() -> None:
     """Search History panel (plain function).
 
@@ -88,7 +115,6 @@ def _history_fragment() -> None:
     shown = searches[:15]
     scope_note = f" of {len(searches)}" if query_filter else ""
     st.caption(f"Latest {len(shown)}{scope_note}")
-    armed = st.session_state.setdefault("armed_delete", {})
 
     for s in shown:
         title = (s["query_text"] or "untitled")[:40]
@@ -102,63 +128,25 @@ def _history_fragment() -> None:
         with st.container(border=True):
             st.markdown(f"**{title}**")
             st.caption(meta)
-            if armed.get(qh):
-                # Per-item confirm: first Delete click only arms the row.
-                c_yes, c_no = st.columns(2)
-                if c_yes.button(
-                    "Confirm",
-                    key=f"delok_{qh}",
-                    type="primary",
-                    use_container_width=True,
+            b_load, b_del = st.columns(2)
+            with b_load:
+                if st.button(
+                    "Load", key=f"load_{qh}", use_container_width=True
                 ):
-                    cache_manager.delete_search(qh)
-                    armed.pop(qh, None)
-                    st.rerun()
-                if c_no.button(
-                    "Cancel", key=f"delno_{qh}", use_container_width=True
+                    loaded = cache_manager.load_search(qh)
+                    if loaded is not None:
+                        st.session_state["results"] = loaded
+                        st.session_state["user_prompt"] = s["query_text"]
+                        st.session_state["service_description"] = s[
+                            "service_description"
+                        ]
+                        st.rerun(scope="app")  # swap main-page feed
+            with b_del:
+                if st.button(
+                    "Delete", key=f"del_{qh}", use_container_width=True
                 ):
-                    armed.pop(qh, None)
-                    st.rerun()
-            else:
-                b_load, b_del = st.columns(2)
-                with b_load:
-                    if st.button(
-                        "Load", key=f"load_{qh}", use_container_width=True
-                    ):
-                        loaded = cache_manager.load_search(qh)
-                        if loaded is not None:
-                            st.session_state["results"] = loaded
-                            st.session_state["user_prompt"] = s["query_text"]
-                            st.session_state["service_description"] = s[
-                                "service_description"
-                            ]
-                            st.rerun(scope="app")  # swap main-page feed
-                with b_del:
-                    if st.button(
-                        "Delete", key=f"del_{qh}", use_container_width=True
-                    ):
-                        armed[qh] = True
-                        st.rerun()
+                    _confirm_delete(qh, title)
 
-    # Type-to-confirm for the nuclear option: no stray click or accidental
-    # Enter press can wipe the permanent archive.
-    if st.session_state.get("confirm_clear_history"):
-        st.warning(f"This deletes ALL {len(searches)} searches permanently.")
-        typed = st.text_input('Type "ChirpSieve" to confirm', key="clear_all_typed")
-        c_yes, c_no = st.columns(2)
-        disabled = typed.strip() != "ChirpSieve"
-        if c_yes.button(
-            "Delete everything",
-            type="primary",
-            disabled=disabled,
-            use_container_width=True,
-        ):
-            cache_manager.clear_all_searches()
-            st.session_state["confirm_clear_history"] = False
-            st.rerun()
-        if c_no.button("Cancel", use_container_width=True):
-            st.session_state["confirm_clear_history"] = False
-            st.rerun()
-    elif st.button("Clear all…"):
-        st.session_state["confirm_clear_history"] = True
-        st.rerun()
+    # Nuclear option opens a modal with type-to-confirm.
+    if st.button("Clear all…"):
+        _confirm_clear_all(len(searches))
