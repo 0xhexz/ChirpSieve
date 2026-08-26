@@ -38,9 +38,9 @@ def render_sidebar() -> None:
         st.divider()
 
         saved = cache_manager.get_saved_leads()
-        st.header(f"Saved Leads · {len(saved)}")
+        st.header(f"\u2b50 Starred · {len(saved)}")
         if st.button(
-            f"View all saved leads ({len(saved)}) →",
+            f"View all starred ({len(saved)}) →",
             use_container_width=True,
         ):
             st.session_state["view"] = "saved"

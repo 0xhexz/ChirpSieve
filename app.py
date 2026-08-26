@@ -59,14 +59,14 @@ def main() -> None:
 def render_saved_page(count: int) -> None:
     """Dedicated Saved Leads page."""
     saved_leads = get_saved_leads()
-    st.subheader(f"Saved leads - {count}")
+    st.subheader(f"\u2b50 Starred leads - {count}")
     if st.button("<- Back to lead search"):
         st.session_state["view"] = "search"
         st.rerun()
     st.write("")
     if not saved_leads:
         st.info(
-            "Nothing saved yet - hit the star on a lead in the search page and "
+            "Nothing starred yet - hit the star on a lead in the search page and "
             "it will live here permanently."
         )
         return
