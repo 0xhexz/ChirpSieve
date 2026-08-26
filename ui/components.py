@@ -107,15 +107,14 @@ def render_tweet_card(tweet: NormalizedTweet, is_saved: bool = False) -> None:
     </div>
     """
     # Card + small bookmark star OUTSIDE on the right. Gold = saved (toggle).
-    c_card, c_star = st.columns([8, 2])
+    c_card, c_star = st.columns([11, 1])
     with c_card:
         st.markdown(card_html, unsafe_allow_html=True)
     with c_star:
         st.markdown('<div class="star-top"></div>', unsafe_allow_html=True)
         if st.button(
-            "\u2b50 Saved" if is_saved else "Save",
+            "\u2b50" if is_saved else "\u2606",
             key=f"bm_{tweet.tweet_id}",
-            help=("Saved - click to remove" if is_saved else "Save this lead"),
             use_container_width=True,
         ):
             from core.cache_manager import delete_saved_lead, save_lead
