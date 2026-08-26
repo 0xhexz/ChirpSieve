@@ -329,21 +329,36 @@ def classify_and_score(
 
         # Stealth's limit is a DAILY CALL COUNT, not concurrency — so running
         # all micro-batches at once is free speed with identical results.
-        # as_completed() yields in THIS thread as futures land, so a progress
-        # callback here is safe for Streamlit (no cross-thread widget calls).
         batch_sizes = [len(b) for b in batches]
-        done = 0
+        done_count = 0
         total = len(to_classify)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, len(batches))) as executor:
+        executor = concurrent.futures.ThreadPoolExecutor(
+            max_workers=min(6, len(batches))
+        )
+        try:
             future_to_size = {
                 executor.submit(classify_tweets_batch, b, service_description): n
                 for b, n in zip(batches, batch_sizes)
             }
-            for future in concurrent.futures.as_completed(future_to_size):
-                done += future_to_size[future]
+            pending = set(future_to_size)
+            # Poll with timeout so the cancel check fires every ≤1s even
+            # while a batch LLM call is in-flight. Without this the Stop
+            # button feels unresponsive for up to one batch duration (~3-5s).
+            while pending:
                 if progress_cb:
-                    progress_cb(done, total)
+                    progress_cb(done_count, total)  # cancel check here
+                finished, pending = concurrent.futures.wait(
+                    pending, timeout=1.0,
+                    return_when=concurrent.futures.FIRST_COMPLETED,
+                )
+                for f in finished:
+                    done_count += future_to_size[f]
             batch_results = [f.result() for f in future_to_size]
+        finally:
+            # shutdown(wait=False) lets a SearchCancelled raised inside
+            # progress_cb propagate immediately instead of blocking until
+            # every in-flight batch finishes (was ~10s).
+            executor.shutdown(wait=False, cancel_futures=True)
 
         analyses = [analysis for batch in batch_results for analysis in batch]
 
