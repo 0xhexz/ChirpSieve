@@ -107,14 +107,15 @@ def render_tweet_card(tweet: NormalizedTweet, is_saved: bool = False) -> None:
     </div>
     """
     # Card + small bookmark star OUTSIDE on the right. Gold = saved (toggle).
-    c_card, c_star = st.columns([11, 1])
+    c_card, c_star = st.columns([8, 2])
     with c_card:
         st.markdown(card_html, unsafe_allow_html=True)
     with c_star:
         st.markdown('<div class="star-top"></div>', unsafe_allow_html=True)
         if st.button(
-            "\u2b50" if is_saved else "\u2606",
+            "Saved" if is_saved else "Save",
             key=f"bm_{tweet.tweet_id}",
+            disabled=is_saved,
             use_container_width=True,
         ):
             from core.cache_manager import delete_saved_lead, save_lead
@@ -195,12 +196,12 @@ def render_saved_view(saved: list[NormalizedTweet]) -> None:
         render_tweet_card(t, is_saved=True)
 
 
-@st.fragment
 def render_results_feed(tweets: list[NormalizedTweet]) -> None:
     """Render the filter/export row and the scored tweet cards.
 
-    Runs as a fragment: star save/unsave clicks redraw ONLY this feed, never
-    the whole page. Saved ids are read fresh on every fragment run.
+    NOTE: deliberately NOT a fragment — on Streamlit 1.38 a fragment here
+    skipped re-execution after app-level reruns, so loaded/refreshed feeds
+    lost their cards and star buttons entirely.
     """
     saved_ids = {t.tweet_id for t in get_saved_leads()}
     # --- Filter & export row (ARCHITECTURE.md §4.5) ---
