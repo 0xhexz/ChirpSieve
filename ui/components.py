@@ -185,48 +185,6 @@ def _tweets_to_csv(tweets: list[NormalizedTweet]) -> str:
 
 
 
-def _tweets_to_html_report(tweets: list[NormalizedTweet], query_title: str) -> str:
-    """Generate a clean standalone HTML report ready for printing, PDF export or sharing."""
-    cards_html = ""
-    for t in tweets:
-        tier = _score_tier(t.relevance_score)
-        cards_html += f"""
-        <div class="card tier-{tier}">
-            <div class="score">Score: {t.relevance_score}/100 | Intent: {t.intent_label}</div>
-            <div class="author"><strong>{html.escape(t.author_name)}</strong> (@{html.escape(t.author_handle)}) · {t.author_followers} followers</div>
-            <div class="content">{html.escape(t.content)}</div>
-            <div class="meta">Date: {t.created_at.strftime('%Y-%m-%d %H:%M UTC')} | Likes: {t.likes} | Retweets: {t.retweets} | <a href="{t.tweet_url}" target="_blank">View Tweet</a></div>
-            {f'<div class="note"><strong>AI Note:</strong> {html.escape(t.reasoning)}</div>' if t.reasoning else ''}
-        </div>
-        """
-
-    return f"""<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <title>ChirpSieve Report - {html.escape(query_title)}</title>
-    <style>
-        body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 30px; color: #222; background: #fff; line-height: 1.5; }}
-        h1 {{ color: #1a1a2e; margin-bottom: 4px; }}
-        .subtitle {{ color: #666; font-size: 0.95rem; margin-bottom: 24px; }}
-        .card {{ border: 1px solid #e1e8ed; border-left: 5px solid #2ecc71; border-radius: 8px; padding: 16px; margin-bottom: 16px; page-break-inside: avoid; }}
-        .card.tier-medium {{ border-left-color: #f1c40f; }}
-        .card.tier-low {{ border-left-color: #e94560; }}
-        .score {{ font-weight: bold; color: #2c3e50; font-size: 0.9rem; margin-bottom: 6px; }}
-        .author {{ font-size: 1rem; color: #111; margin-bottom: 6px; }}
-        .content {{ font-size: 0.95rem; color: #333; margin-bottom: 10px; white-space: pre-wrap; }}
-        .meta {{ font-size: 0.85rem; color: #777; }}
-        .note {{ background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 6px; padding: 8px 12px; font-size: 0.88rem; color: #495057; margin-top: 10px; }}
-        a {{ color: #1da1f2; text-decoration: none; }}
-        @media print {{ body {{ margin: 10mm; }} }}
-    </style>
-</head>
-<body>
-    <h1>🎯 ChirpSieve Lead Report</h1>
-    <div class="subtitle">Query: <strong>{html.escape(query_title)}</strong> | Exported: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} | Total Leads: {len(tweets)}</div>
-    {cards_html}
-</body>
-</html>"""
 
 
 def render_saved_view(saved: list[NormalizedTweet]) -> None:
@@ -284,60 +242,15 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
     st.markdown(header)
 
 
-    # Export bar — two purposeful formats:
-    #   CSV  -> spreadsheets / outreach tracking
-    #   HTML -> shareable report (browser Print = PDF)
-    exp1, exp2 = st.columns(2)
-    with exp1:
-        st.download_button(
-            "Export CSV",
-            data=_tweets_to_csv(filtered),
-            file_name=_get_export_filename("leads", "csv"),
-            mime="text/csv",
-            disabled=not filtered,
-            use_container_width=True,
-        )
-    with exp2:
-        query_title = st.session_state.get("user_prompt", "Search Leads")
-        st.download_button(
-            "HTML report",
-            data=_tweets_to_html_report(filtered, query_title),
-            file_name=_get_export_filename("report", "html"),
-            mime="text/html",
-            disabled=not filtered,
-            use_container_width=True,
-        )
-
-    if hidden:
-        extras.append(f"🗂️ {len(hidden)} promotional/off-topic")
-    if below_slider > 0:
-        extras.append(f"⚙️ {below_slider} below your {min_score}-score slider")
-    if extras:
-        header += "  ·  " + "  ·  ".join(extras)
-    st.markdown(header)
-
-
-
-    st.divider()
-
-    if not filtered:
-        st.info("No tweets match the current filter. Lower the minimum score.")
-    else:
-        for tweet in filtered:
-            render_tweet_card(tweet, is_saved=tweet.tweet_id in saved_ids)
-
-    if hidden:
-        with st.expander(
-            f"🗂️ Filtered out ({len(hidden)} promotional/off-topic) — nothing is lost, just de-prioritized"
-        ):
-            st.caption(
-                "These were classified as sellers or off-topic with high confidence. "
-                "If a genuine buyer was mislabelled here, lower the Minimum Score "
-                "slider is not needed — they are listed below and always included "
-                "in the CSV (All Tweets) export."
-            )
-            for tweet in sorted(hidden, key=lambda t: t.relevance_score, reverse=True):
-                render_tweet_card(tweet)
-
+    # Export: one purposeful format — spreadsheets / outreach tracking.
+    # (Page itself prints to PDF via browser Ctrl+P; print CSS handles it.)
+    st.download_button(
+        "Export CSV",
+        data=_tweets_to_csv(filtered),
+        file_name=_get_export_filename("leads", "csv"),
+        mime="text/csv",
+        disabled=not filtered,
+        use_container_width=False,
+    )
 
 
