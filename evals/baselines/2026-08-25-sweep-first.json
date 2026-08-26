@@ -1,0 +1,154 @@
+{
+  "date": "2026-08-25",
+  "tag": "first-baseline",
+  "niches_run": 10,
+  "failed": 1,
+  "median_feed_visible_pct": 50.0,
+  "rows": [
+    {
+      "id": "yt_video_editing",
+      "leads": 32,
+      "intent_mix": {
+        "seeking_help": 28,
+        "general_discussion": 1,
+        "irrelevant": 1,
+        "self_promotion": 2
+      },
+      "seeking_help": 28,
+      "feed_visible_n": 29,
+      "feed_seekers": 28,
+      "feed_visible_pct": 96.6,
+      "seeking_pct": 87.5,
+      "filtered": 3
+    },
+    {
+      "id": "web_design",
+      "leads": 34,
+      "intent_mix": {
+        "seeking_help": 15,
+        "general_discussion": 6,
+        "self_promotion": 7,
+        "irrelevant": 6
+      },
+      "seeking_help": 15,
+      "feed_visible_n": 22,
+      "feed_seekers": 15,
+      "feed_visible_pct": 68.2,
+      "seeking_pct": 44.1,
+      "filtered": 12
+    },
+    {
+      "id": "linkedin_ghostwriting",
+      "leads": 32,
+      "intent_mix": {
+        "seeking_help": 5,
+        "general_discussion": 4,
+        "self_promotion": 12,
+        "irrelevant": 11
+      },
+      "seeking_help": 5,
+      "feed_visible_n": 13,
+      "feed_seekers": 5,
+      "feed_visible_pct": 38.5,
+      "seeking_pct": 15.6,
+      "filtered": 19
+    },
+    {
+      "id": "voiceover",
+      "leads": 37,
+      "intent_mix": {
+        "seeking_help": 8,
+        "general_discussion": 9,
+        "self_promotion": 8,
+        "irrelevant": 12
+      },
+      "seeking_help": 8,
+      "feed_visible_n": 19,
+      "feed_seekers": 8,
+      "feed_visible_pct": 42.1,
+      "seeking_pct": 21.6,
+      "filtered": 18
+    },
+    {
+      "id": "crm_setup",
+      "leads": 41,
+      "intent_mix": {
+        "seeking_help": 4,
+        "general_discussion": 12,
+        "self_promotion": 19,
+        "irrelevant": 6
+      },
+      "seeking_help": 4,
+      "feed_visible_n": 18,
+      "feed_seekers": 4,
+      "feed_visible_pct": 22.2,
+      "seeking_pct": 9.8,
+      "filtered": 23
+    },
+    {
+      "id": "chatbot_dev",
+      "leads": 43,
+      "intent_mix": {
+        "general_discussion": 16,
+        "self_promotion": 15,
+        "irrelevant": 12
+      },
+      "seeking_help": 0,
+      "feed_visible_n": 25,
+      "feed_seekers": 0,
+      "feed_visible_pct": 0.0,
+      "seeking_pct": 0.0,
+      "filtered": 18
+    },
+    {
+      "id": "virtual_assistant",
+      "leads": 20,
+      "intent_mix": {
+        "seeking_help": 16,
+        "irrelevant": 4
+      },
+      "seeking_help": 16,
+      "feed_visible_n": 16,
+      "feed_seekers": 16,
+      "feed_visible_pct": 100.0,
+      "seeking_pct": 80.0,
+      "filtered": 4
+    },
+    {
+      "id": "email_marketing",
+      "leads": 35,
+      "intent_mix": {
+        "seeking_help": 11,
+        "general_discussion": 6,
+        "self_promotion": 11,
+        "irrelevant": 7
+      },
+      "seeking_help": 11,
+      "feed_visible_n": 22,
+      "feed_seekers": 11,
+      "feed_visible_pct": 50.0,
+      "seeking_pct": 31.4,
+      "filtered": 13
+    },
+    {
+      "id": "legal_translation",
+      "leads": 46,
+      "intent_mix": {
+        "seeking_help": 8,
+        "general_discussion": 6,
+        "self_promotion": 5,
+        "irrelevant": 27
+      },
+      "seeking_help": 8,
+      "feed_visible_n": 15,
+      "feed_seekers": 8,
+      "feed_visible_pct": 53.3,
+      "seeking_pct": 17.4,
+      "filtered": 31
+    },
+    {
+      "id": "thumbnail_design",
+      "error": "empty_or_failed"
+    }
+  ]
+}

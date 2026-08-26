@@ -194,6 +194,11 @@ def run(backend_name: str, limit: int | None, save_path: str | None, dry_run: bo
                     "keywords": sq.keywords,
                     "intent_phrases": sq.intent_phrases,
                     "target_nouns": sq.target_nouns,
+                    # v2.5 grounding visibility
+                    "sample_buyer_tweets": getattr(
+                        sq, "sample_buyer_tweets", []
+                    ),
+                    "explorer_terms": getattr(sq, "explorer_terms", []),
                     "alternative_queries": sq.alternative_queries,
                 },
             }

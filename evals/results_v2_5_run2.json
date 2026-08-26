@@ -1,0 +1,801 @@
+{
+  "backend": "current",
+  "avg_catch_coverage": 0.75,
+  "full_coverage_entries": 9,
+  "noise_violations": 0,
+  "extraction_failures": 0,
+  "rows": [
+    {
+      "id": "podcast_editing",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR \"any recs\") (\"podcast editor\" OR \"podcast editing\" OR \"edit my podcast\" OR descript OR riverside OR spotify) -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need podcast editor",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "any recs"
+        ],
+        "target_nouns": [
+          "podcast editor",
+          "podcast editing",
+          "edit my podcast"
+        ],
+        "sample_buyer_tweets": [
+          "looking for someone to edit my podcast, weekly episodes",
+          "need help editing my podcast episodes, backlog is insane",
+          "who can edit my podcast clips for youtube? need asap",
+          "anyone know a good podcast editor? willing to pay well",
+          "any recs for podcast editing? drowning in raw audio"
+        ],
+        "explorer_terms": [
+          "descript",
+          "riverside",
+          "spotify"
+        ],
+        "alternative_queries": [
+          "looking for podcast editor",
+          "help editing my podcast",
+          "who can edit my podcast"
+        ]
+      }
+    },
+    {
+      "id": "youtube_video_editing",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR LF) (editor OR \"video editor\" OR \"video editing\" OR \"youtube videos\" OR \"premiere pro\" OR \"davinci resolve\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need video editor",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "LF"
+        ],
+        "target_nouns": [
+          "editor",
+          "video editor",
+          "video editing",
+          "youtube videos"
+        ],
+        "sample_buyer_tweets": [
+          "looking for a video editor for my youtube channel, dm me",
+          "need help with video editing asap, will pay well",
+          "who can edit my youtube videos? backlog is crazy",
+          "anyone know a good video editor for long form content?",
+          "LF editor for my channel, last one ghosted"
+        ],
+        "explorer_terms": [
+          "premiere pro",
+          "davinci resolve",
+          "final cut"
+        ],
+        "alternative_queries": [
+          "looking for video editor",
+          "LF editor for youtube",
+          "who can edit my youtube videos"
+        ]
+      }
+    },
+    {
+      "id": "logo_design",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR \"any recs\" OR ISO) (logo OR \"logo designer\" OR \"new logo\" OR \"design a logo\" OR \"brand identity\" OR \"adobe illustrator\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need a logo",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "any recs",
+          "ISO"
+        ],
+        "target_nouns": [
+          "logo",
+          "logo designer",
+          "new logo",
+          "design a logo"
+        ],
+        "sample_buyer_tweets": [
+          "need a new logo for my coffee shop, anyone know a good designer?",
+          "looking for a logo designer for my small business",
+          "who can design a logo for my bakery? need it asap",
+          "any recs for a logo designer? rebranding my company",
+          "ISO a designer to make our startup a logo"
+        ],
+        "explorer_terms": [
+          "brand identity",
+          "adobe illustrator",
+          "rebrand"
+        ],
+        "alternative_queries": [
+          "looking for a logo designer",
+          "need a new logo for my business",
+          "who can design a logo"
+        ]
+      }
+    },
+    {
+      "id": "crm_migration",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR recs OR help) (CRM OR \"crm setup\" OR \"crm migration\" OR hubspot OR salesforce OR pipedrive) -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need crm setup",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "recs",
+          "help"
+        ],
+        "target_nouns": [
+          "CRM",
+          "crm setup",
+          "crm migration",
+          "hubspot"
+        ],
+        "sample_buyer_tweets": [
+          "our CRM is a mess, looking for help with crm setup asap",
+          "need to migrate off salesforce, it's unusable. who can help?",
+          "who can help me set up hubspot for my startup? current crm is trash",
+          "anyone know a consultant to handle our crm migration? ditching pipedrive",
+          "need help moving our pipeline to a new crm this month, any recs?"
+        ],
+        "explorer_terms": [
+          "salesforce",
+          "pipedrive",
+          "zoho"
+        ],
+        "alternative_queries": [
+          "help migrating to hubspot",
+          "switching crm need help",
+          "who can set up our crm"
+        ]
+      }
+    },
+    {
+      "id": "n8n_automation",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR \"help me set up\" OR ISO) (automation OR \"n8n automation\" OR \"workflow automation\" OR \"n8n workflows\" OR zapier OR make.com) -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need n8n automation",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "help me set up",
+          "ISO"
+        ],
+        "target_nouns": [
+          "automation",
+          "n8n automation",
+          "workflow automation",
+          "n8n workflows"
+        ],
+        "sample_buyer_tweets": [
+          "need someone to build an n8n automation for our lead gen, dm me",
+          "looking for someone who knows n8n to automate our CRM updates",
+          "who can help me set up n8n workflows? drowning in manual data entry",
+          "anyone know a dev who can build a workflow automation between hubspot and slack?",
+          "ISO n8n expert to connect airtable to our email system, need asap"
+        ],
+        "explorer_terms": [
+          "zapier",
+          "make.com",
+          "api integration"
+        ],
+        "alternative_queries": [
+          "looking for n8n developer",
+          "need help with n8n workflows",
+          "hire someone to build automations"
+        ]
+      }
+    },
+    {
+      "id": "chatbot_build",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR \"need help\" OR ISO) (chatbot OR \"support chatbot\" OR \"customer support bot\" OR \"chatbot development\" OR intercom OR freshdesk) -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need support chatbot",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "need help",
+          "ISO"
+        ],
+        "target_nouns": [
+          "chatbot",
+          "support chatbot",
+          "customer support bot",
+          "chatbot development"
+        ],
+        "sample_buyer_tweets": [
+          "looking for a dev to build a chatbot for our support desk, dm me",
+          "need help building a customer support bot for our website asap",
+          "who can build us an AI chatbot to handle support tickets? we're drowning",
+          "anyone know a good dev that does chatbot development? need one for our shopify store",
+          "ISO developer to build a support chatbot, ideally integrates with zendesk"
+        ],
+        "explorer_terms": [
+          "intercom",
+          "freshdesk",
+          "ai agent"
+        ],
+        "alternative_queries": [
+          "looking for chatbot developer",
+          "need help building a chatbot",
+          "who can build a support chatbot"
+        ]
+      }
+    },
+    {
+      "id": "freelance_web_dev",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR ISO) (\"web developer\" OR \"web dev\" OR developer OR wordpress OR webflow OR shopify) -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need web developer",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "ISO"
+        ],
+        "target_nouns": [
+          "web developer",
+          "web dev",
+          "developer"
+        ],
+        "sample_buyer_tweets": [
+          "looking for a freelance web developer to build our MVP",
+          "need a dev to fix my landing page asap",
+          "who can build a website for my startup? need it live this week",
+          "anyone know a good web developer for a quick project?",
+          "ISO a web dev for our SaaS, react preferred"
+        ],
+        "explorer_terms": [
+          "wordpress",
+          "webflow",
+          "shopify"
+        ],
+        "alternative_queries": [
+          "looking for web developer",
+          "ISO web developer",
+          "need a dev for my startup"
+        ]
+      }
+    },
+    {
+      "id": "seo_audit",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR recommendations OR ISO) (seo OR \"seo audit\" OR \"website audit\" OR \"local seo\" OR \"google business profile\" OR \"google maps\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need seo audit",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "recommendations",
+          "ISO"
+        ],
+        "target_nouns": [
+          "seo",
+          "seo audit",
+          "website audit"
+        ],
+        "sample_buyer_tweets": [
+          "looking for someone to do an SEO audit on my restaurant website, any recommendations?",
+          "need an SEO audit for my dental practice site asap, traffic tanked last month",
+          "who can audit my website? small local shop, we're invisible on google",
+          "anyone know a good SEO person to review my salon website?",
+          "ISO seo audit for our plumbing company website, ready to pay"
+        ],
+        "explorer_terms": [
+          "local seo",
+          "google business profile",
+          "google maps"
+        ],
+        "alternative_queries": [
+          "looking for seo audit",
+          "need website audit",
+          "seo audit recommendations"
+        ]
+      }
+    },
+    {
+      "id": "small_biz_bookkeeping",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR hiring OR recs) (bookkeeper OR bookkeeping OR \"monthly books\" OR quickbooks OR xero OR \"wave accounting\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need a bookkeeper",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "recs"
+        ],
+        "target_nouns": [
+          "bookkeeper",
+          "bookkeeping",
+          "monthly books"
+        ],
+        "sample_buyer_tweets": [
+          "looking for a bookkeeper for my small business, any recs?",
+          "need a bookkeeper asap, my quickbooks is a mess",
+          "who can handle bookkeeping for my shop? drowning in receipts",
+          "anyone know a good bookkeeper to clean up my books before taxes?",
+          "hiring a part-time bookkeeper for our llc, monthly books are behind"
+        ],
+        "explorer_terms": [
+          "quickbooks",
+          "xero",
+          "wave accounting"
+        ],
+        "alternative_queries": [
+          "looking for a bookkeeper",
+          "need bookkeeping help",
+          "hiring a bookkeeper for my business"
+        ]
+      }
+    },
+    {
+      "id": "social_media_management",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR hiring OR \"any recs\") (\"social media\" OR socials OR instagram OR tiktok OR facebook OR linkedin) -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need social media manager",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "any recs"
+        ],
+        "target_nouns": [
+          "social media",
+          "socials",
+          "instagram",
+          "tiktok"
+        ],
+        "sample_buyer_tweets": [
+          "looking for someone to manage our social media, dm me",
+          "need help running social media for my brand, totally overwhelmed",
+          "who can manage our instagram and tiktok? we have zero time",
+          "anyone know a good social media manager for an ecom brand?",
+          "hiring someone to handle our socials asap, budget ready",
+          "any recs for someone to take over our social media?"
+        ],
+        "explorer_terms": [
+          "facebook",
+          "linkedin",
+          "pinterest"
+        ],
+        "alternative_queries": [
+          "looking for social media manager",
+          "need help with social media",
+          "who can manage our socials"
+        ]
+      }
+    },
+    {
+      "id": "exec_ghostwriting",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR \"any recs\" OR ISO) (ghostwriter OR \"linkedin ghostwriter\" OR \"twitter ghostwriter\" OR ghostwriting OR \"personal brand\" OR \"thought leadership\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need linkedin ghostwriter",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "any recs",
+          "ISO"
+        ],
+        "target_nouns": [
+          "ghostwriter",
+          "linkedin ghostwriter",
+          "twitter ghostwriter",
+          "ghostwriting"
+        ],
+        "sample_buyer_tweets": [
+          "looking for a linkedin ghostwriter, any recs? want to start posting consistently",
+          "need ghostwriting for my twitter asap, my feed has been dead for months",
+          "who can write my linkedin posts? too busy running the company",
+          "anyone know a good ghostwriter for linkedin?",
+          "ISO ghostwriter for my founder brand on twitter"
+        ],
+        "explorer_terms": [
+          "personal brand",
+          "thought leadership",
+          "linkedin content"
+        ],
+        "alternative_queries": [
+          "looking for linkedin ghostwriter",
+          "need twitter ghostwriter",
+          "who can write my linkedin posts"
+        ]
+      }
+    },
+    {
+      "id": "voiceover_artist",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR hiring OR LF) (voiceover OR \"voice over\" OR narrator OR \"podcast intro\" OR audiobook OR explainer) -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need voiceover artist",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "LF"
+        ],
+        "target_nouns": [
+          "voiceover",
+          "voice over",
+          "narrator",
+          "podcast intro"
+        ],
+        "sample_buyer_tweets": [
+          "need a voiceover artist for my youtube video asap",
+          "looking for someone to do the voiceover for my podcast intro",
+          "who can record a vo for my explainer video? need it this week",
+          "anyone know a good narrator for my short film?",
+          "LF voice over for my channel trailer, dm me"
+        ],
+        "explorer_terms": [
+          "audiobook",
+          "explainer",
+          "animation"
+        ],
+        "alternative_queries": [
+          "looking for voiceover artist",
+          "need narrator for podcast",
+          "LF voice over artist"
+        ]
+      }
+    },
+    {
+      "id": "thumbnail_design",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR LF OR \"any recs\") (thumbnail OR \"thumbnail designer\" OR \"thumbnail artist\" OR \"youtube thumbnail\" OR \"yt thumbnail\" OR photoshop) -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need thumbnail designer",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "LF",
+          "any recs"
+        ],
+        "target_nouns": [
+          "thumbnail",
+          "thumbnail designer",
+          "thumbnail artist",
+          "youtube thumbnail"
+        ],
+        "sample_buyer_tweets": [
+          "looking for a thumbnail designer for my channel, dm me your portfolio",
+          "need someone to make thumbnails for my videos asap, will pay well",
+          "who can make me a thumbnail for my new video? dropping tomorrow",
+          "anyone know a good youtube thumbnail designer? any recs welcome",
+          "LF thumbnail artist, my current ones are getting zero clicks lol"
+        ],
+        "explorer_terms": [
+          "yt thumbnail",
+          "photoshop"
+        ],
+        "alternative_queries": [
+          "looking for thumbnail designer",
+          "need youtube thumbnails",
+          "LF thumbnail artist"
+        ]
+      }
+    },
+    {
+      "id": "virtual_assistant",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR hiring OR \"any recs\") (\"virtual assistant\" OR VA OR \"email management\" OR scheduling OR \"executive assistant\" OR \"personal assistant\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need virtual assistant",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "any recs"
+        ],
+        "target_nouns": [
+          "virtual assistant",
+          "VA",
+          "email management",
+          "scheduling"
+        ],
+        "sample_buyer_tweets": [
+          "looking for a virtual assistant to handle my inbox and calendar, dm me",
+          "need a VA asap, drowning in admin work",
+          "any recs for a virtual assistant? who can take over my inbox",
+          "anyone know a reliable VA for email management and scheduling?",
+          "hiring a virtual assistant part time while I fundraise"
+        ],
+        "explorer_terms": [
+          "executive assistant",
+          "personal assistant",
+          "admin support"
+        ],
+        "alternative_queries": [
+          "looking for a virtual assistant",
+          "need a VA for my business",
+          "hiring virtual assistant remote"
+        ]
+      }
+    },
+    {
+      "id": "notion_consulting",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR ISO) (notion OR \"notion workspace\" OR \"team workflows\" OR \"notion dashboard\" OR \"second brain\" OR \"knowledge base\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need notion setup",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "ISO"
+        ],
+        "target_nouns": [
+          "notion",
+          "notion workspace",
+          "team workflows",
+          "notion dashboard"
+        ],
+        "sample_buyer_tweets": [
+          "need help setting up our notion workspace, it's a total mess",
+          "looking for someone to organize our team workflows in notion",
+          "who can build a proper notion dashboard for my startup?",
+          "anyone know a consultant who can restructure our notion for project management?",
+          "ISO someone to fix our notion sops and team wiki, it's chaos"
+        ],
+        "explorer_terms": [
+          "second brain",
+          "knowledge base",
+          "project tracker"
+        ],
+        "alternative_queries": [
+          "looking for notion consultant",
+          "need help organizing our notion",
+          "who can set up notion for my team"
+        ]
+      }
+    },
+    {
+      "id": "ecom_email_marketing",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(\"looking for\" OR need OR \"who can\" OR \"anyone know a\" OR hiring OR \"need help\") (\"email marketing\" OR \"email flows\" OR \"abandoned cart\" OR klaviyo OR mailchimp OR omnisend) -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need email marketing help",
+        "intent_phrases": [
+          "looking for",
+          "need",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "need help"
+        ],
+        "target_nouns": [
+          "email marketing",
+          "email flows",
+          "abandoned cart",
+          "klaviyo"
+        ],
+        "sample_buyer_tweets": [
+          "looking for someone to run our email marketing for our shopify store",
+          "need help with email flows for my ecommerce brand, abandoned cart is a mess",
+          "who can set up klaviyo for my store? losing sales daily",
+          "anyone know a good email marketer for our shopify brand?",
+          "hiring an email marketer for our dtc brand, need flows + campaigns asap"
+        ],
+        "explorer_terms": [
+          "mailchimp",
+          "omnisend",
+          "shopify"
+        ],
+        "alternative_queries": [
+          "looking for email marketer",
+          "need help with email flows",
+          "who can set up klaviyo"
+        ]
+      }
+    },
+    {
+      "id": "mobile_app_dev",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR \"any recs\") (app OR \"mobile app\" OR \"app developer\" OR \"app idea\" OR flutterflow OR \"no-code app\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need app developer",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "any recs"
+        ],
+        "target_nouns": [
+          "app",
+          "mobile app",
+          "app developer",
+          "app idea"
+        ],
+        "sample_buyer_tweets": [
+          "looking for someone to build my app idea, non-technical founder here",
+          "need an app developer to build my startup mvp, designs are ready",
+          "who can build me a mobile app? i've got the idea, zero coding skills",
+          "anyone know a dev who can turn my app idea into reality?",
+          "any recs for an app developer? need my ios app built asap"
+        ],
+        "explorer_terms": [
+          "flutterflow",
+          "no-code app",
+          "android app"
+        ],
+        "alternative_queries": [
+          "looking for app developer",
+          "need someone to build my app",
+          "who can build my app idea"
+        ]
+      }
+    },
+    {
+      "id": "legal_translation",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR ISO OR recs) (translation OR \"legal documents\" OR \"certified translation\" OR \"sworn translation\" OR \"english to spanish\" OR \"notarized translation\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need certified translation",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "ISO",
+          "recs"
+        ],
+        "target_nouns": [
+          "translation",
+          "legal documents",
+          "certified translation",
+          "sworn translation"
+        ],
+        "sample_buyer_tweets": [
+          "need a certified translation of our contracts for a german client asap",
+          "who can translate legal documents from english to french? needed for a merger filing",
+          "anyone know a translator for patent filings? deadline is friday",
+          "looking for a legal translator, any recs? our firm needs our partnership agreement translated",
+          "ISO a sworn translation of our articles of incorporation for the embassy"
+        ],
+        "explorer_terms": [
+          "english to spanish",
+          "notarized translation",
+          "localization"
+        ],
+        "alternative_queries": [
+          "looking for certified translation",
+          "need legal documents translated",
+          "who can translate contracts"
+        ]
+      }
+    },
+    {
+      "id": "course_packaging",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR \"need help\" OR ISO) (course OR \"online course\" OR \"my course\" OR \"structure my course\" OR teachable OR kajabi) -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "help creating online course",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "need help",
+          "ISO"
+        ],
+        "target_nouns": [
+          "course",
+          "online course",
+          "my course",
+          "structure my course"
+        ],
+        "sample_buyer_tweets": [
+          "need help turning my coaching material into an online course",
+          "looking for someone to structure my course, I have all the content but no idea where to start",
+          "who can help me build my first online course? got 10 years of experience in sales",
+          "anyone know a good way to get my workshop content into an actual course?",
+          "ISO help creating a course from everything I teach my clients"
+        ],
+        "explorer_terms": [
+          "teachable",
+          "kajabi",
+          "thinkific"
+        ],
+        "alternative_queries": [
+          "help structuring my course",
+          "turn my knowledge into a course",
+          "need help launching my course"
+        ]
+      }
+    },
+    {
+      "id": "shopify_setup",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR \"any recs\" OR \"help with\" OR \"moving to\") (shopify OR \"shopify store\" OR \"shopify setup\" OR \"migrate to shopify\" OR woocommerce OR wix) -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need shopify setup",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "any recs",
+          "help with",
+          "moving to"
+        ],
+        "target_nouns": [
+          "shopify",
+          "shopify store",
+          "shopify setup",
+          "migrate to shopify"
+        ],
+        "sample_buyer_tweets": [
+          "moving our boutique to shopify next month, need help with the setup",
+          "looking for someone to migrate our store to shopify, any recs?",
+          "who can set up my shopify store? launching our clothing line soon",
+          "need asap: someone who knows shopify to import our products and build the site",
+          "anyone know a good shopify expert? we're switching platforms and i'm lost"
+        ],
+        "explorer_terms": [
+          "woocommerce",
+          "wix",
+          "shopify plus"
+        ],
+        "alternative_queries": [
+          "migrate to shopify help",
+          "need shopify setup",
+          "switching to shopify"
+        ]
+      }
+    }
+  ]
+}
