@@ -1,12 +1,11 @@
 """Sidebar rendering (ARCHITECTURE.md §4.5).
 
-Three sections: ⚙️ Settings (env-var editing), 📋 Saved Queries (from
-config/default_queries.json), and 📊 Usage Stats. Presentation-only — no
-external API calls (AGENT.md Rule 3). Saving keys uses ``dotenv.set_key`` to
-write to the local .env file.
+Sections: ⚙️ Settings (env-var editing), 📊 Usage Stats, and 🕘 Search
+History (permanent store). Presentation-only — no external API calls
+(AGENT.md Rule 3). Saving keys uses ``dotenv.set_key`` to write to the
+local .env file.
 """
 
-import json
 import os
 
 import streamlit as st
@@ -23,19 +22,8 @@ _ENV_FIELDS = [
 _ENV_PATH = ".env"
 
 
-def _load_default_queries() -> list[dict]:
-    """Load saved/example queries from config/default_queries.json."""
-    path = os.path.join("config", "default_queries.json")
-    try:
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-        return data if isinstance(data, list) else []
-    except (OSError, json.JSONDecodeError):
-        return []
-
-
 def render_sidebar() -> None:
-    """Render the sidebar: Settings, Saved Queries, and Usage Stats."""
+    """Render the sidebar: Settings, Usage Stats, and Search History."""
     with st.sidebar:
         st.header("⚙️ Settings")
         st.caption("Switch LLM providers by editing the base URL, key, and model.")
@@ -60,18 +48,6 @@ def render_sidebar() -> None:
                 st.warning("Restart the app to apply new keys.")
             except OSError as e:
                 st.error(f"Could not write .env: {e}")
-
-        st.divider()
-
-        st.header("📋 Saved Queries")
-        queries = _load_default_queries()
-        if not queries:
-            st.caption("No saved queries yet.")
-        for i, q in enumerate(queries):
-            label = q.get("label") or q.get("prompt", f"Query {i + 1}")
-            if st.button(label, key=f"saved_query_{i}", use_container_width=True):
-                # Pre-fill the main search box on the next rerun.
-                st.session_state["user_prompt"] = q.get("prompt", "")
 
         st.divider()
 
