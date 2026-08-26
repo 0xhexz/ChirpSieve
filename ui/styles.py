@@ -91,6 +91,17 @@ _CSS_TEMPLATE = Template("""
     }
     div[data-testid="stSelectbox"] svg { fill: $MUTED; }
 
+    /* ================= Buttons: hierarchy, not decoration ============
+       Only the PRIMARY kind gets color (the one true CTA per screen).
+       Secondary/utility buttons stay native-quiet; destructive actions are
+       guarded by confirmation flows instead of loud styling. */
+    .stButton > button[kind="primary"] {
+        background: $ACCENT !important;
+        border-color: $ACCENT !important;
+        color: #ffffff !important;
+    }
+    .stButton > button[kind="primary"]:hover { filter: brightness(1.08); }
+
     /* ================= Panels: status, expander, alert, code ================= */
     div[data-testid="stStatusWidget"], details[data-testid="stExpander"],
     div[data-testid="stExpanderDetails"] {
