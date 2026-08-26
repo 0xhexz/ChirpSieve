@@ -49,16 +49,26 @@ def _relative_time(dt: datetime) -> str:
     return dt.strftime("%b %d, %Y")
 
 
+_INTENT_CHIP = {
+    "seeking_help": ("Buyer", "chip-buyer"),
+    "general_discussion": ("Chat", "chip-chat"),
+}
+
+
 def render_tweet_card(tweet: NormalizedTweet) -> None:
     """Render one tweet card.
 
-    Shows a colored score badge, author line, content, engagement/timestamp
-    meta, the 💡 AI Note (``tweet.reasoning``), and an "Open on X" link.
+    Shows the score badge, an intent chip (Buyer / Chat), author line,
+    content, engagement/timestamp meta, the AI note, and an X link.
 
     Args:
         tweet: The scored tweet to render.
     """
     tier = _score_tier(tweet.relevance_score)
+    chip_label, chip_class = _INTENT_CHIP.get(
+        tweet.intent_label,
+        ((tweet.intent_label or "lead").title(), "chip-chat"),
+    )
 
     followers = tweet.author_followers
     if followers >= 1000:
@@ -74,21 +84,21 @@ def render_tweet_card(tweet: NormalizedTweet) -> None:
     tweet_url = html.escape(tweet.tweet_url or "#", quote=True)
 
     note_html = (
-        f'<div class="chirp-note">💡 <strong>AI Note:</strong> {reasoning}</div>'
+        f'<div class="chirp-note"><span class="note-tag">AI</span>{reasoning}</div>'
         if reasoning
         else ""
     )
 
     card_html = f"""
     <div class="chirp-card score-{tier}">
-        <span class="chirp-badge score-{tier}">Score: {tweet.relevance_score}/100</span>
-        <div class="chirp-author">👤 {author_name}
+        <span class="chirp-badge score-{tier}">{tweet.relevance_score}/100</span><span class="chirp-chip {chip_class}">{chip_label}</span>
+        <div class="chirp-author">{author_name}
             <span class="chirp-handle">@{author_handle} · {followers_str} followers</span>
         </div>
         <div class="chirp-content">{content}</div>
-        <div class="chirp-meta">🕐 {_relative_time(tweet.created_at)}
-            &nbsp;·&nbsp; ❤️ {tweet.likes} &nbsp;·&nbsp; 🔄 {tweet.retweets}
-            &nbsp;·&nbsp; <a href="{tweet_url}" target="_blank">🔗 Open on X ↗</a>
+        <div class="chirp-meta">{_relative_time(tweet.created_at)}
+            &nbsp;·&nbsp; {tweet.likes} likes &nbsp;·&nbsp; {tweet.retweets} reposts
+            &nbsp;·&nbsp; <a href="{tweet_url}" target="_blank">Open on X ↗</a>
         </div>
         {note_html}
     </div>
@@ -252,11 +262,11 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
 
 
     # Professional multi-format export bar with dynamic timestamped naming
-    st.markdown("##### 📥 Export & Save Leads")
+    st.markdown("##### Export")
     exp1, exp2, exp3, exp4 = st.columns(4)
     with exp1:
         st.download_button(
-            "📄 CSV (Filtered)",
+            "CSV · filtered",
             data=_tweets_to_csv(filtered),
             file_name=_get_export_filename("filtered_leads", "csv"),
             mime="text/csv",
@@ -265,7 +275,7 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
         )
     with exp2:
         st.download_button(
-            "📁 CSV (All Tweets)",
+            "CSV · all tweets",
             data=_tweets_to_csv(tweets),
             file_name=_get_export_filename("all_tweets", "csv"),
             mime="text/csv",
@@ -274,7 +284,7 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
         )
     with exp3:
         st.download_button(
-            "📑 JSON (Filtered)",
+            "JSON",
             data=_tweets_to_json(filtered),
             file_name=_get_export_filename("filtered_leads", "json"),
             mime="application/json",
@@ -284,7 +294,7 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
     with exp4:
         query_title = st.session_state.get("user_prompt", "Search Leads")
         st.download_button(
-            "🖨️ HTML / PDF Report",
+            "HTML report",
             data=_tweets_to_html_report(filtered, query_title),
             file_name=_get_export_filename("report", "html"),
             mime="text/html",
@@ -292,7 +302,7 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
             use_container_width=True,
         )
 
-    st.caption("💡 **Tip for PDF & Screencasts:** Download the HTML Report and print as PDF, or press **Ctrl + P** (Cmd + P on Mac) to print this page directly as a clean PDF.")
+    st.caption("The HTML report prints straight to PDF — Ctrl+P (Cmd+P on Mac).")
 
     st.divider()
 
