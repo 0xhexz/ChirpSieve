@@ -118,6 +118,20 @@ _CSS_TEMPLATE = Template("""
        Only the PRIMARY kind gets color (the one true CTA per screen).
        Secondary/utility buttons stay native-quiet; destructive actions are
        guarded by confirmation flows instead of loud styling. */
+    /* Secondary/utility buttons need an explicit ghost surface so borders
+       and labels stay visible on the dark sidebar (native ones vanish). */
+    .stButton > button:not([kind="primary"]) {
+        background: $SURFACE;
+        border: 1px solid $BORDER;
+        color: $TEXT;
+    }
+    .stButton > button:not([kind="primary"]):hover {
+        border-color: $ACCENT;
+        color: $ACCENT;
+    }
+    .stButton > button:not([kind="primary"]):disabled {
+        opacity: .55; color: $MUTED;
+    }
     .stButton > button[kind="primary"] {
         background: $ACCENT !important;
         border-color: $ACCENT !important;
