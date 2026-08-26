@@ -53,6 +53,11 @@ _THEMES = {
 
 _CSS_TEMPLATE = Template("""
 <style>
+    /* Hide Streamlit's system header (hamburger + Deploy toolbar).
+       We ship our own brand header; the app menu is not needed in prod. */
+    header[data-testid="stHeader"] { display: none !important; }
+    .block-container { padding-top: 1.2rem !important; }
+
     /* ================= App canvas ================= */
     .stApp, [data-testid="stAppViewContainer"],
     [data-testid="stAppViewContainer"] > .main,
