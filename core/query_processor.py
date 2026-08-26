@@ -238,6 +238,7 @@ def process_query(
     custom_end: date | str | None = None,
     session_id: str = "",
     progress=None,
+    cancel_check=None,
 ) -> list[NormalizedTweet]:
     """Run the full search pipeline for a user prompt with timeframe filtering.
 
@@ -338,6 +339,7 @@ def process_query(
         progress_cb=lambda done, total: emit(
             {"stage": "score", "done": done, "total": total}
         ),
+        cancel_check=cancel_check,
     )
 
     # 6. Persist the scored results permanently (until the user deletes them).

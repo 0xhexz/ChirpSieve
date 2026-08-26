@@ -149,13 +149,23 @@ import json
 from unittest.mock import MagicMock
 
 def classify_tweets_batch(
-    tweets: list[NormalizedTweet], service_description: str
+    tweets: list[NormalizedTweet],
+    service_description: str,
+    cancel_check=None,
 ) -> list[TweetAnalysis]:
     """Run batch LLM analysis on a micro-batch of tweets (8-10 tweets per call).
 
     Reduces total API requests by ~85%, bypassing free-tier rate limits (20 RPM)
     and dramatically reducing latency. Falls back to single-tweet calls on any error.
+
+    ``cancel_check`` is an optional ``Callable[[], bool]``; if it returns True
+    the batch aborts with ``SearchCancelled`` BEFORE any LLM call is made — so
+    Stop prevents every not-yet-started batch from reaching the AI.
     """
+    if cancel_check is not None and cancel_check():
+        from core.errors import SearchCancelled
+
+        raise SearchCancelled()
     if not tweets:
         return []
     # If classify_tweet was patched by a mock in unit tests, delegate directly
@@ -288,6 +298,7 @@ def classify_and_score(
     tweets: list[NormalizedTweet],
     service_description: str,
     progress_cb=None,
+    cancel_check=None,
 ) -> list[NormalizedTweet]:
     """Run the full two-step classify-and-score pipeline.
 
@@ -303,6 +314,9 @@ def classify_and_score(
         progress_cb: Optional callable invoked from the calling thread as
             micro-batches finish, as ``progress_cb(done, total)`` — lets the
             UI show live scoring progress (as_completed runs in this thread).
+        cancel_check: Optional ``Callable[[], bool]``; forwarded to every
+            micro-batch so a Stop request aborts batches before they call
+            the LLM.
 
     Returns:
         Non-spam tweets sorted by relevance_score (high → low).
@@ -337,27 +351,23 @@ def classify_and_score(
         )
         try:
             future_to_size = {
-                executor.submit(classify_tweets_batch, b, service_description): n
+                executor.submit(
+                    classify_tweets_batch, b, service_description, cancel_check
+                ): n
                 for b, n in zip(batches, batch_sizes)
             }
-            pending = set(future_to_size)
-            # Poll with timeout so the cancel check fires every ≤1s even
-            # while a batch LLM call is in-flight. Without this the Stop
-            # button feels unresponsive for up to one batch duration (~3-5s).
-            while pending:
+            for future in concurrent.futures.as_completed(future_to_size):
+                done_count += future_to_size[future]
                 if progress_cb:
-                    progress_cb(done_count, total)  # cancel check here
-                finished, pending = concurrent.futures.wait(
-                    pending, timeout=1.0,
-                    return_when=concurrent.futures.FIRST_COMPLETED,
-                )
-                for f in finished:
-                    done_count += future_to_size[f]
+                    progress_cb(done_count, total)
             batch_results = [f.result() for f in future_to_size]
         finally:
-            # shutdown(wait=False) lets a SearchCancelled raised inside
-            # progress_cb propagate immediately instead of blocking until
-            # every in-flight batch finishes (was ~10s).
+            # Stop behavior: shutdown(wait=False) lets a SearchCancelled
+            # raised inside progress_cb propagate as soon as the current
+            # batch completes; cancel_futures=True cancels the QUEUED
+            # (not-yet-started) batches so no NEW LLM calls are made after
+            # Stop. The `with` form would call shutdown(wait=True) and block
+            # until every batch finished (was ~10s).
             executor.shutdown(wait=False, cancel_futures=True)
 
         analyses = [analysis for batch in batch_results for analysis in batch]

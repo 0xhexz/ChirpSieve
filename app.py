@@ -104,6 +104,7 @@ def _run_search_worker(q, cancel_evt, prompt, service, tf, cs, ce, sid):
             prompt, service,
             timeframe=tf, custom_start=cs, custom_end=ce,
             session_id=sid, progress=cb,
+            cancel_check=cancel_evt.is_set,
         )
         q.put(("done", res))
     except SearchCancelled:
