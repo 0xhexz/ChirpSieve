@@ -48,12 +48,23 @@ def render_sidebar() -> None:
 
         st.divider()
 
-        _history_fragment(searches)
+    # NOTE: called OUTSIDE the `with st.sidebar:` block on purpose.
+    # A fragment invoked inside a context manager mis-routes its events and
+    # every button ends up needing two clicks. The fragment opens its own
+    # sidebar context below.
+    _history_fragment()
 
 
 @st.fragment
-def _history_fragment(searches: list) -> None:
+def _history_fragment() -> None:
     """Search History panel; interactions stay scoped to this fragment."""
+    with st.sidebar:
+        _history_body()
+
+
+def _history_body() -> None:
+    """Actual panel contents (kept separate for readability)."""
+    searches = cache_manager.list_searches()  # fresh on every fragment run
     st.header("Search History")
     st.caption("Saved permanently. Load or delete any time.")
 
