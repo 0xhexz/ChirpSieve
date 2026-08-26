@@ -90,12 +90,11 @@ def _confirm_clear_all(count: int) -> None:
         st.rerun()
 
 
+@st.fragment
 def _history_fragment() -> None:
-    """Search History panel (plain function).
+    """Search History panel; interactions rerun only this fragment.
 
-    NOTE: deliberately NOT a fragment. On Streamlit 1.38, fragments inside
-    the sidebar need two clicks per action (event mis-routing). The page
-    flash on confirm-typing is the accepted trade-off for single-click.
+    Re-enabled on Streamlit 1.62 — 1.38 had the sidebar double-click bug.
     """
     searches = cache_manager.list_searches()
     st.header("Search History")

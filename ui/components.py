@@ -195,12 +195,12 @@ def render_saved_view(saved: list[NormalizedTweet]) -> None:
         render_tweet_card(t, is_saved=True)
 
 
+@st.fragment
 def render_results_feed(tweets: list[NormalizedTweet]) -> None:
     """Render the filter/export row and the scored tweet cards.
 
-    NOTE: deliberately NOT a fragment — on Streamlit 1.38 a fragment here
-    skipped re-execution after app-level reruns, so loaded/refreshed feeds
-    lost their cards and star buttons entirely.
+    Fragment re-enabled on Streamlit 1.62: star save/unstar reruns only
+    this feed. Saved ids are read fresh on every fragment run.
     """
     saved_ids = {t.tweet_id for t in get_saved_leads()}
     # --- Filter & export row (ARCHITECTURE.md §4.5) ---
