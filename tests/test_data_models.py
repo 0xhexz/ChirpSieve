@@ -38,6 +38,8 @@ def test_structured_query_has_expected_fields():
         # query-plan v2 (DEEP_RESEARCH_QUERY_PROCESSOR.md #3)
         "intent_phrases",
         "target_nouns",
+        # query-plan v2.5 (self-grounding samples)
+        "sample_buyer_tweets",
     }
 
 

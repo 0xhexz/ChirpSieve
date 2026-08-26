@@ -33,6 +33,10 @@ class StructuredQuery(BaseModel):
     # ("phrase1" OR ...) ("noun1" OR ...) instead of enumerated full sentences.
     intent_phrases: list[str] = []  # Buyer-intent verbs/questions: "need", "LF", "who can"…
     target_nouns: list[str] = []  # What buyers call the role/service: "video editor"…
+    # Query-plan v2.5 (self-grounding): synthetic buyer tweets the model drafted
+    # BEFORE choosing keywords — every keyword word must appear in ≥1 sample.
+    # Not used in the search query itself; kept for debugging/eval inspection.
+    sample_buyer_tweets: list[str] = []
 
 
 

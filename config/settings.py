@@ -26,7 +26,14 @@ TWTAPI_BASE_URL = "https://www.twtapi.com/api-proxy/api/v1/twitter/Search"
 TWTAPI_TIMEOUT = 10  # seconds
 
 # App settings
+# NOTE: TwtAPI itself caps a single search at ~50 results — this is the
+# source's constraint, not ours. Recall is gained through BETTER KEYWORDS
+# (query-plan diversity) and multi-sub-query fan-out below, not bigger caps.
 MAX_TWEETS_PER_SEARCH = 50
+# Distinct searches per Find-Leads click: the main combinatorial query plus up
+# to (N-1) alternative phrasings, merged through the existing dedup pass.
+# Override with env TWTAPI_SUB_QUERIES (1 = old single-query behaviour).
+MAX_SUB_QUERIES = int(os.getenv("TWTAPI_SUB_QUERIES", "2"))
 # NOTE: CACHE_TTL_MINUTES (15-min auto-expiry) was REMOVED on 2026-08-25 at the
 # owner's request — search results are now permanent until explicitly deleted
 # from the Search History panel (docs/PROJECT_DECISIONS.md). This supersedes

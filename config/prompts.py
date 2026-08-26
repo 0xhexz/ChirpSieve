@@ -23,6 +23,7 @@ surfaces people ACTIVELY TRYING TO HIRE someone for that need.
 ## Output JSON schema (exactly these fields)
 {
   "reasoning": "1-2 sentences on how buyers verbally express this need",
+  "sample_buyer_tweets": ["3-5 short example tweets a REAL buyer would post"],
   "keywords": "single best high-intent buyer phrase (2-4 words)",
   "intent_phrases": ["4-8 SHORT buyer-intent verbs or questions"],
   "target_nouns": ["1-4 nouns buyers call the role or service"],
@@ -33,6 +34,16 @@ surfaces people ACTIVELY TRYING TO HIRE someone for that need.
 }
 
 ## Rules
+0. GROUNDING — do this BEFORE anything else: silently draft 3-5 example
+   tweets that a real BUYER of this service would actually post. Make them
+   sound like genuine X posts: casual, sometimes rushed ("need asap"),
+   naming platforms they use. Write them into "sample_buyer_tweets".
+   Then derive your lists FROM those samples:
+   - Every word inside intent_phrases and target_nouns MUST appear in at
+     least one sample tweet (word-for-word). If a candidate keyword is not
+     in any sample, either drop the keyword or add a sample that uses it.
+   This guarantees you search the language buyers actually type — not the
+   language sellers imagine.
 1. intent_phrases = words buyers use when SEEKING help.
    MANDATORY CORE (always include all four): "need", "looking for",
    "who can", "anyone know a". Then add 1-4 niche extras ("hiring",
@@ -68,6 +79,13 @@ surfaces people ACTIVELY TRYING TO HIRE someone for that need.
 User: "I edit YouTube shorts and reels for creators"
 {
   "reasoning": "Buyers post short urgent requests naming the exact role.",
+  "sample_buyer_tweets": [
+    "looking for a video editor for my gaming channel, dm me",
+    "need someone to edit my shorts asap, pay is good",
+    "who can edit my podcast clips? drowning in footage",
+    "any recs for an editor for youtube videos?",
+    "LF video editor, my last one ghosted me lol"
+  ],
   "keywords": "need video editor",
   "intent_phrases": ["looking for", "need", "hiring", "who can", "any recs", "LF", "ISO"],
   "target_nouns": ["video editor", "video editing", "shorts editor"],
@@ -101,6 +119,10 @@ User: "Experts pay me to turn their knowledge into an online course"
 - "target_nouns": ["course creator", "consultant", "expert"] → job-titles the
   BUYER would hold or hear about, not words inside a request sentence;
   real buyers tweet the task ("structure my course"), not your title.
+- "target_nouns": ["motion graphics", "after effects"] while every sample
+  tweet says "edit my shorts" → UNGROUNDED keywords. If your samples don't
+  use a word, real buyers in this niche probably don't either — drop it or
+  add the sample that uses it.
 
 Return ONLY a valid JSON object matching the schema. No markdown fences, no
 explanatory text. JSON only.

@@ -112,6 +112,17 @@ overall north-star unchanged at 2/10 (20%); feed-visible ratio jumped to
   LLM limit (stealth, ~1000 calls/day) ran out mid-sweep; the pipeline
   degraded safely (clear rate-limit logs, "no results" ≠ silent crash).
   Operational note: volume use needs paid credits or a second provider key.
+- Owner redefined the north star: not only feed purity — **maximum genuine
+  leads**. Response: query-plan **v2.5 (self-grounding)** — the model must
+  draft 3-5 realistic buyer tweets FIRST (`sample_buyer_tweets` schema field)
+  and derive every intent_phrase/target_noun word from those samples, so
+  keywords match the language buyers actually type (recall) instead of
+  seller imagination (precision loss). This is a GENERAL technique, not
+  golden-set tuning, so it does not violate the freeze above.
+  Also: `MAX_SUB_QUERIES` fan-out (default 2, env `TWTAPI_SUB_QUERIES`)
+  runs alternative phrasings as separate TwtAPI searches merged through
+  dedup — more unique buyers reached per click while the ~50-per-search cap
+  stays TwtAPI's own concern. Live eval of v2.5 pending daily-limit reset.
 
 **Test-contract change (intentional):** integration mocks previously assumed
 extraction NEVER touches `beta.parse`. It now legitimately consumes exactly
