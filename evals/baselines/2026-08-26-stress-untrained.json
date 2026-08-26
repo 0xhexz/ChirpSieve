@@ -1,0 +1,14 @@
+{
+  "date": "2026-08-26",
+  "tag": "untrained-stress-5",
+  "note": "5 never-trained niches, manual human rating of top feed tweets",
+  "rows": [
+    {"id": "resume_writing",     "total": 37, "hidden": 21, "feed_buyers_pct": 56.2, "top4_authentic": "4/4 (minor duplicate-text cluster)", "grade": "A-"},
+    {"id": "airbnb_cohost",      "total": 39, "hidden": 26, "feed_buyers_pct": 15.4, "top4_authentic": "1/4 (VA job posting ≠ co-host buyer)", "grade": "C+"},
+    {"id": "drone_photography",  "total": 50, "hidden": 32, "feed_buyers_pct": 16.7, "top4_authentic": "0-1/4 ('need more drone pics' mislabeled)", "grade": "C"},
+    {"id": "book_cover_design",  "total": 43, "hidden": 29, "feed_buyers_pct": 28.6, "top4_authentic": "4/4 all genuine designer asks", "grade": "A"},
+    {"id": "fitness_coaching",   "total": 49, "hidden": 23, "feed_buyers_pct": 23.1, "top4_authentic": "3/4 (one joke tweet mislabeled)", "grade": "B"}
+  ],
+  "seller_leaks_across_all": 0,
+  "verdict": "exclusion layer flawless on unseen niches; lead quality tracks market thickness"
+}
