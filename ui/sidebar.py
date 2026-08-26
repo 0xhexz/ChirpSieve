@@ -86,6 +86,12 @@ def _history_fragment() -> None:
     # ---- callbacks: run BEFORE the fragment re-renders ----
     def _arm(qh: str):
         armed[qh] = True
+        # only one confirmation UI open at a time
+        st.session_state["confirm_clear_history"] = False
+
+    def _arm_clear_all():
+        armed.clear()
+        st.session_state["confirm_clear_history"] = True
 
     def _cancel(qh: str):
         armed.pop(qh, None)
@@ -103,11 +109,9 @@ def _history_fragment() -> None:
             st.session_state["service_description"] = service_description
             st.session_state["view"] = "search"
 
-    def _arm_clear_all():
-        st.session_state["confirm_clear_history"] = True
-
     def _cancel_clear_all():
         st.session_state["confirm_clear_history"] = False
+        armed.clear()
 
     def _delete_everything():
         cache_manager.clear_all_searches()
