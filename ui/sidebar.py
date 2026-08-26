@@ -53,10 +53,14 @@ def render_sidebar() -> None:
         _history_fragment()
 
 
-@st.fragment
 def _history_fragment() -> None:
-    """Search History panel; interactions stay scoped to this fragment."""
-    searches = cache_manager.list_searches()  # fresh on every fragment run
+    """Search History panel (plain function).
+
+    NOTE: deliberately NOT a fragment. On Streamlit 1.38, fragments inside
+    the sidebar need two clicks per action (event mis-routing). The page
+    flash on confirm-typing is the accepted trade-off for single-click.
+    """
+    searches = cache_manager.list_searches()
     st.header("Search History")
     st.caption("Saved permanently. Load or delete any time.")
 
