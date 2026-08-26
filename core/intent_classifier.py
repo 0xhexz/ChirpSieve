@@ -219,19 +219,33 @@ def classify_tweets_batch(
                 except Exception:
                     pass
 
-            results = []
-            for t in tweets:
-                if t.tweet_id in analysis_map:
-                    results.append(analysis_map[t.tweet_id])
-                else:
-                    results.append(classify_tweet(t, service_description))
+            results: list[TweetAnalysis] = []
+            missing = [t for t in tweets if t.tweet_id not in analysis_map]
+            if missing:
+                # Concurrent single-tweet recovery for ids the batch skipped.
+                with concurrent.futures.ThreadPoolExecutor(
+                    max_workers=min(6, len(missing))
+                ) as ex:
+                    recovered = list(
+                        ex.map(lambda t: classify_tweet(t, service_description), missing)
+                    )
+                recovered_map = {t.tweet_id: a for t, a in zip(missing, recovered)}
+                results = [
+                    analysis_map.get(t.tweet_id) or recovered_map[t.tweet_id]
+                    for t in tweets
+                ]
+            else:
+                results = [analysis_map[t.tweet_id] for t in tweets]
             return results
     except Exception as e:
         logger.warning(
             f"Batch classification failed ({e}). Falling back to single-tweet classification."
         )
 
-    return [classify_tweet(t, service_description) for t in tweets]
+    # Whole-batch failure (e.g. transient rate limits): single-tweet calls,
+    # still run CONCURRENTLY so one bad batch doesn't cost 8× latency.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, len(tweets))) as ex:
+        return list(ex.map(lambda t: classify_tweet(t, service_description), tweets))
 
 
 def _normalize(value: float, ceiling: float) -> float:
@@ -308,7 +322,9 @@ def classify_and_score(
             for i in range(0, len(to_classify), MICRO_BATCH_SIZE)
         ]
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=min(3, len(batches))) as executor:
+        # Stealth's limit is a DAILY CALL COUNT, not concurrency — so running
+        # all micro-batches at once is free speed with identical results.
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, len(batches))) as executor:
             batch_results = list(
                 executor.map(lambda b: classify_tweets_batch(b, service_description), batches)
             )
