@@ -1,0 +1,603 @@
+{
+  "backend": "current",
+  "avg_catch_coverage": 0.8,
+  "full_coverage_entries": 10,
+  "noise_violations": 0,
+  "extraction_failures": 0,
+  "rows": [
+    {
+      "id": "podcast_editing",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR hiring OR \"any recs\" OR LF OR ISO) (\"podcast editor\" OR \"podcast editing\" OR \"edit my podcast\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need podcast editor",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "any recs",
+          "LF",
+          "ISO"
+        ],
+        "target_nouns": [
+          "podcast editor",
+          "podcast editing",
+          "edit my podcast"
+        ],
+        "alternative_queries": [
+          "looking for podcast editor",
+          "need help editing my podcast",
+          "LF podcast editor"
+        ]
+      }
+    },
+    {
+      "id": "youtube_video_editing",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(\"looking for\" OR need OR hiring OR \"who can\" OR \"anyone know a\" OR \"any recs\" OR LF OR ISO) (editor OR \"video editor\" OR \"youtube editor\" OR \"video editing\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need video editor",
+        "intent_phrases": [
+          "looking for",
+          "need",
+          "hiring",
+          "who can",
+          "anyone know a",
+          "any recs",
+          "LF",
+          "ISO"
+        ],
+        "target_nouns": [
+          "editor",
+          "video editor",
+          "youtube editor",
+          "video editing"
+        ],
+        "alternative_queries": [
+          "looking for video editor",
+          "need someone to edit my youtube videos",
+          "LF youtube editor"
+        ]
+      }
+    },
+    {
+      "id": "logo_design",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR recommendations OR \"any recs\" OR LF) (logo OR \"logo design\" OR \"logo designer\" OR \"my logo\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need a logo",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "recommendations",
+          "any recs",
+          "LF"
+        ],
+        "target_nouns": [
+          "logo",
+          "logo design",
+          "logo designer",
+          "my logo"
+        ],
+        "alternative_queries": [
+          "looking for a logo designer",
+          "need help with logo design",
+          "LF logo designer"
+        ]
+      }
+    },
+    {
+      "id": "crm_migration",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR hiring OR LF OR ISO OR \"help with\") (CRM OR HubSpot OR Salesforce OR \"CRM migration\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need CRM setup",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "LF",
+          "ISO",
+          "help with"
+        ],
+        "target_nouns": [
+          "CRM",
+          "HubSpot",
+          "Salesforce",
+          "CRM migration"
+        ],
+        "alternative_queries": [
+          "looking for CRM help",
+          "need help migrating CRM",
+          "switching from Salesforce to HubSpot"
+        ]
+      }
+    },
+    {
+      "id": "n8n_automation",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR \"need help\" OR hiring OR LF OR ISO) (n8n OR automation OR \"workflow automation\" OR \"n8n workflow\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need n8n automation",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "need help",
+          "hiring",
+          "LF",
+          "ISO"
+        ],
+        "target_nouns": [
+          "n8n",
+          "automation",
+          "workflow automation",
+          "n8n workflow"
+        ],
+        "alternative_queries": [
+          "looking for n8n developer",
+          "need help automating my business",
+          "LF n8n expert"
+        ]
+      }
+    },
+    {
+      "id": "chatbot_build",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR hiring OR LF OR ISO OR recommendations) (chatbot OR \"support chatbot\" OR \"customer service chatbot\" OR \"AI agent\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need chatbot built",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "LF",
+          "ISO",
+          "recommendations"
+        ],
+        "target_nouns": [
+          "chatbot",
+          "support chatbot",
+          "customer service chatbot",
+          "AI agent"
+        ],
+        "alternative_queries": [
+          "looking for chatbot developer",
+          "need help building chatbot",
+          "ISO support chatbot"
+        ]
+      }
+    },
+    {
+      "id": "freelance_web_dev",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR hiring OR LF OR ISO OR \"any recs\") (developer OR \"web developer\" OR \"build my website\" OR \"landing page\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need web developer",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "LF",
+          "ISO",
+          "any recs"
+        ],
+        "target_nouns": [
+          "developer",
+          "web developer",
+          "build my website",
+          "landing page"
+        ],
+        "alternative_queries": [
+          "looking for web developer",
+          "need someone to build my website",
+          "hiring freelance developer"
+        ]
+      }
+    },
+    {
+      "id": "seo_audit",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR recommendations OR \"any recs\" OR LF OR ISO) (seo OR \"seo audit\" OR \"website audit\" OR \"local seo\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need seo audit",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "recommendations",
+          "any recs",
+          "LF",
+          "ISO"
+        ],
+        "target_nouns": [
+          "seo",
+          "seo audit",
+          "website audit",
+          "local seo"
+        ],
+        "alternative_queries": [
+          "need an seo audit for my website",
+          "looking for local seo audit",
+          "who can audit my website seo"
+        ]
+      }
+    },
+    {
+      "id": "small_biz_bookkeeping",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR hiring OR recommendations OR \"any recs\" OR ISO) (bookkeeper OR bookkeeping OR \"do my books\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need a bookkeeper",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "recommendations",
+          "any recs",
+          "ISO"
+        ],
+        "target_nouns": [
+          "bookkeeper",
+          "bookkeeping",
+          "do my books"
+        ],
+        "alternative_queries": [
+          "looking for a bookkeeper",
+          "need help with my books",
+          "anyone know a good bookkeeper"
+        ]
+      }
+    },
+    {
+      "id": "social_media_management",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR hiring OR LF OR ISO) (\"social media manager\" OR \"social media management\" OR socials) -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need social media manager",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "LF",
+          "ISO"
+        ],
+        "target_nouns": [
+          "social media manager",
+          "social media management",
+          "socials"
+        ],
+        "alternative_queries": [
+          "looking for social media manager",
+          "need help managing our socials",
+          "hiring social media manager"
+        ]
+      }
+    },
+    {
+      "id": "exec_ghostwriting",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR LF OR ISO OR hiring OR recs) (ghostwriter OR LinkedIn OR \"LinkedIn posts\" OR tweets) -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need LinkedIn ghostwriter",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "LF",
+          "ISO",
+          "hiring",
+          "recs"
+        ],
+        "target_nouns": [
+          "ghostwriter",
+          "LinkedIn",
+          "LinkedIn posts",
+          "tweets"
+        ],
+        "alternative_queries": [
+          "looking for a LinkedIn ghostwriter",
+          "who can write my tweets",
+          "need help writing my LinkedIn posts"
+        ]
+      }
+    },
+    {
+      "id": "voiceover_artist",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR hiring OR recommendations OR LF OR ISO) (voiceover OR \"voiceover artist\" OR narration OR \"voice actor\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need voiceover artist",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "recommendations",
+          "LF",
+          "ISO"
+        ],
+        "target_nouns": [
+          "voiceover",
+          "voiceover artist",
+          "narration",
+          "voice actor"
+        ],
+        "alternative_queries": [
+          "looking for voiceover artist",
+          "need voice over for my podcast",
+          "hiring voice actor"
+        ]
+      }
+    },
+    {
+      "id": "thumbnail_design",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR hiring OR \"any recs\" OR LF OR ISO) (thumbnails OR \"thumbnail designer\" OR \"thumbnail design\" OR \"youtube thumbnail\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need thumbnail designer",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "any recs",
+          "LF",
+          "ISO"
+        ],
+        "target_nouns": [
+          "thumbnails",
+          "thumbnail designer",
+          "thumbnail design",
+          "youtube thumbnail"
+        ],
+        "alternative_queries": [
+          "looking for thumbnail designer",
+          "need youtube thumbnails made",
+          "LF thumbnail designer"
+        ]
+      }
+    },
+    {
+      "id": "virtual_assistant",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR hiring OR \"any recs\" OR LF OR ISO) (VA OR \"virtual assistant\" OR \"executive assistant\" OR \"admin help\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need virtual assistant",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "any recs",
+          "LF",
+          "ISO"
+        ],
+        "target_nouns": [
+          "VA",
+          "virtual assistant",
+          "executive assistant",
+          "admin help"
+        ],
+        "alternative_queries": [
+          "looking for a virtual assistant",
+          "need a VA for my business",
+          "hiring virtual assistant"
+        ]
+      }
+    },
+    {
+      "id": "notion_consulting",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR \"need help\" OR recommendations OR LF) (Notion OR \"Notion workspace\" OR \"Notion setup\" OR \"Notion dashboard\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need Notion help",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "need help",
+          "recommendations",
+          "LF"
+        ],
+        "target_nouns": [
+          "Notion",
+          "Notion workspace",
+          "Notion setup",
+          "Notion dashboard"
+        ],
+        "alternative_queries": [
+          "need help setting up Notion",
+          "looking for Notion workspace help",
+          "who can organize our Notion"
+        ]
+      }
+    },
+    {
+      "id": "ecom_email_marketing",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR \"need help with\" OR recommendations OR LF OR ISO) (\"email marketing\" OR Klaviyo OR \"email flows\" OR \"email campaigns\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need email marketing help",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "need help with",
+          "recommendations",
+          "LF",
+          "ISO"
+        ],
+        "target_nouns": [
+          "email marketing",
+          "Klaviyo",
+          "email flows",
+          "email campaigns"
+        ],
+        "alternative_queries": [
+          "looking for email marketing help",
+          "need help with Klaviyo",
+          "hiring email marketer"
+        ]
+      }
+    },
+    {
+      "id": "mobile_app_dev",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR hiring OR \"any recs\" OR LF OR ISO) (app OR \"app developer\" OR \"mobile app\" OR \"app development\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need app developer",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "any recs",
+          "LF",
+          "ISO"
+        ],
+        "target_nouns": [
+          "app",
+          "app developer",
+          "mobile app",
+          "app development"
+        ],
+        "alternative_queries": [
+          "looking for app developer",
+          "need someone to build my app",
+          "hiring mobile app developer"
+        ]
+      }
+    },
+    {
+      "id": "legal_translation",
+      "catch_coverage": 0.3333333333333333,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR recommendations OR \"any recs\" OR LF OR ISO) (\"legal translation\" OR \"contract translation\" OR \"certified translation\" OR \"legal documents\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need legal translation",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "recommendations",
+          "any recs",
+          "LF",
+          "ISO"
+        ],
+        "target_nouns": [
+          "legal translation",
+          "contract translation",
+          "certified translation",
+          "legal documents"
+        ],
+        "alternative_queries": [
+          "looking for legal translator",
+          "need legal documents translated",
+          "LF certified translator"
+        ]
+      }
+    },
+    {
+      "id": "course_packaging",
+      "catch_coverage": 0.6666666666666666,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR \"need help\" OR recs OR ISO OR LF) (\"online course\" OR \"course creation\" OR \"course builder\" OR \"course structure\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "help creating online course",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "need help",
+          "recs",
+          "ISO",
+          "LF"
+        ],
+        "target_nouns": [
+          "online course",
+          "course creation",
+          "course builder",
+          "course structure"
+        ],
+        "alternative_queries": [
+          "looking for someone to create my online course",
+          "need help building my online course",
+          "anyone know a course builder"
+        ]
+      }
+    },
+    {
+      "id": "shopify_setup",
+      "catch_coverage": 1.0,
+      "reject_violations": 0,
+      "query": "(need OR \"looking for\" OR \"who can\" OR \"anyone know a\" OR hiring OR recommendations OR ISO OR LF) (Shopify OR \"Shopify store setup\" OR \"Shopify migration\" OR \"Shopify expert\") -giveaway -airdrop -whitelist -nft -bot -is:retweet lang:en",
+      "plan": {
+        "keywords": "need Shopify setup help",
+        "intent_phrases": [
+          "need",
+          "looking for",
+          "who can",
+          "anyone know a",
+          "hiring",
+          "recommendations",
+          "ISO",
+          "LF"
+        ],
+        "target_nouns": [
+          "Shopify",
+          "Shopify store setup",
+          "Shopify migration",
+          "Shopify expert"
+        ],
+        "alternative_queries": [
+          "need help setting up Shopify store",
+          "migrating to Shopify need help",
+          "looking for Shopify expert"
+        ]
+      }
+    }
+  ]
+}

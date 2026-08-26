@@ -98,6 +98,20 @@ overall north-star unchanged at 2/10 (20%); feed-visible ratio jumped to
   freelance_web_dev rose 33%→67%. social_media_management stays low because
   its buyers name platforms instead of the category — a platform-word
   prompt rule is in place for future runs.
+- Golden-set v2.4 (platform-word rule): **80.0% avg, 10/20 entries fully
+  covering**; crm_migration/n8n/notion/ghostwriting/shopify all at 100%.
+  social_media_management remains 33% (model skipped platform words this run;
+  further tuning would overfit the 60 golden tweets — accepted as a known
+  limitation). Prompt tuning frozen here on purpose.
+- First formal market baseline: `evals/run_sweep.py` →
+  `evals/baselines/2026-08-25-sweep.json` (10 fresh niches, feed-visible
+  buyer %): virtual_assistant 100%, yt_video_editing 96.6%, web_design
+  68.2%, legal_translation 53.3%, email_marketing 50%, voiceover 42.1%,
+  linkedin_ghostwriting 38.5%, crm_setup 22.2%, chatbot_dev 0%
+  (median 50%). thumbnail_design unmeasured — the OpenRouter free-tier daily
+  LLM limit (stealth, ~1000 calls/day) ran out mid-sweep; the pipeline
+  degraded safely (clear rate-limit logs, "no results" ≠ silent crash).
+  Operational note: volume use needs paid credits or a second provider key.
 
 **Test-contract change (intentional):** integration mocks previously assumed
 extraction NEVER touches `beta.parse`. It now legitimately consumes exactly
