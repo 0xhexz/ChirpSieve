@@ -47,16 +47,7 @@ def main() -> None:
 
     # Page router - the sidebar button flips this between two full pages.
     if st.session_state.get("view") == "saved":
-        st.subheader(f"Saved leads - {len(saved_leads)}")
-        if st.button("<- Back to lead search"):
-            st.session_state["view"] = "search"
-            st.rerun()
-        st.write("")
-        if not saved_leads:
-            st.info(
-                "Nothing saved yet - hit the star on a lead in the search page "
-                "and it will live here permanently."
-            )
+        render_saved_page(len(saved_leads))
         return
     render_search_page()
 
