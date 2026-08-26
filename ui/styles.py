@@ -134,6 +134,11 @@ _CSS_TEMPLATE = Template("""
         border-color: $ACCENT;
         color: $ACCENT;
     }
+    /* Bookmark star: bigger glyph, centered */
+    .stButton > button {
+        font-size: 1.05rem;
+        line-height: 1.2;
+    }
     .stButton > button:not([kind="primary"]):disabled {
         opacity: .55; color: $MUTED;
     }

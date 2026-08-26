@@ -116,6 +116,7 @@ def render_tweet_card(tweet: NormalizedTweet, is_saved: bool = False) -> None:
             "\u2b50" if is_saved else "\u2606",
             key=f"bm_{tweet.tweet_id}",
             help=("Saved - click to remove" if is_saved else "Save this lead"),
+            use_container_width=True,
         ):
             from core.cache_manager import delete_saved_lead, save_lead
 
