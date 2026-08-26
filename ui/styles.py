@@ -118,18 +118,21 @@ _CSS_TEMPLATE = Template("""
     div[data-testid="stAlert"] p { color: $TEXT !important; }
     hr { border-color: $BORDER !important; }
 
-    /* Bordered containers act as our cards */
-    div[data-testid="stVerticalBlockBorderWrapper"] {
-        background: $CARD !important;
-        border: 1px solid $BORDER !important;
-        border-radius: 10px !important;
-    }
 
-    /* ================= Tweet card body (inside bordered container) ===== */
-    .tier-bar { height: 3px; border-radius: 3px; width: 42px; margin-bottom: 10px; }
-    .tier-bar.score-high { background: #2ecc71; }
-    .tier-bar.score-medium { background: #f1c40f; }
-    .tier-bar.score-low { background: #e94560; }
+    /* ================= Tweet cards ================= */
+    .chirp-card {
+        background: $CARD;
+        border: 1px solid $BORDER;
+        border-left: 3px solid #3a3f4d;
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        transition: border-color .15s ease;
+    }
+    .chirp-card:hover { border-color: $MUTED; }
+    .chirp-card.score-high   { border-left-color: #2ecc71; }
+    .chirp-card.score-medium { border-left-color: #f1c40f; }
+    .chirp-card.score-low    { border-left-color: #e94560; }
 
     .chirp-badge {
         display: inline-block; font-weight: 700; font-size: .8rem;
@@ -164,7 +167,6 @@ _CSS_TEMPLATE = Template("""
     }
 
     .example-hint { color: $MUTED; font-size: .85rem; margin: 4px 0 6px 0; }
-    .star-spacer { height: 0px; }
 
     @media print {
         header, footer, [data-testid="stSidebar"], .stButton,
@@ -177,7 +179,6 @@ _CSS_TEMPLATE = Template("""
         .note-tag { color: #4a52c4 !important; }
         .chip-buyer { background: #eafaf1 !important; color: #1e8449 !important; }
         .chip-chat { background: #f2f3f5 !important; color: #5d6d7e !important; }
-        .tier-bar { display: none; }
     }
 </style>
 """)
