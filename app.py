@@ -217,6 +217,7 @@ def render_search_page() -> None:
     )
     if clicked:
         st.session_state.pop("last_error_msg", None)
+        st.session_state.pop("last_info_msg", None)
         st.session_state["running_search"] = True
         st.rerun()
 
@@ -288,6 +289,7 @@ def render_search_page() -> None:
                 )
                 st.session_state["last_source"] = "TwtAPI (Live)"
                 st.session_state["last_search_failed"] = False
+                st.session_state["last_info_msg"] = None
                 st.session_state["results"] = payload
             elif kind == "cancelled":
                 status.update(label="Stopped", state="error")
