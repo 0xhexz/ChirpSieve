@@ -70,9 +70,9 @@ def _confirm_delete(qh: str, title: str) -> None:
     c_del, c_no = st.columns(2)
     if c_del.button("Delete", type="primary", use_container_width=True):
         cache_manager.delete_search(qh)
-        st.rerun()
+        st.rerun(scope="app")  # full rerun closes the dialog + refreshes list
     if c_no.button("Cancel", use_container_width=True):
-        st.rerun()
+        st.rerun(scope="app")
 
 
 @st.dialog("Clear all history?", width="small")
@@ -87,7 +87,7 @@ def _confirm_clear_all(count: int) -> None:
         use_container_width=True,
     ):
         cache_manager.clear_all_searches()
-        st.rerun()
+        st.rerun(scope="app")
 
 
 @st.fragment
