@@ -119,13 +119,18 @@ _CSS_TEMPLATE = Template("""
        Secondary/utility buttons stay native-quiet; destructive actions are
        guarded by confirmation flows instead of loud styling. */
     /* Secondary/utility buttons need an explicit ghost surface so borders
-       and labels stay visible on the dark sidebar (native ones vanish). */
-    .stButton > button:not([kind="primary"]) {
+       and labels stay visible on the dark sidebar (native ones vanish).
+       Covers plain, download (export CSV/JSON/HTML) and link buttons. */
+    .stButton > button:not([kind="primary"]),
+    [data-testid="stDownloadButton"] > button,
+    [data-testid="stLinkButton"] > button {
         background: $SURFACE;
         border: 1px solid $BORDER;
         color: $TEXT;
     }
-    .stButton > button:not([kind="primary"]):hover {
+    .stButton > button:not([kind="primary"]):hover,
+    [data-testid="stDownloadButton"] > button:hover,
+    [data-testid="stLinkButton"] > button:hover {
         border-color: $ACCENT;
         color: $ACCENT;
     }
