@@ -184,10 +184,6 @@ def _tweets_to_csv(tweets: list[NormalizedTweet]) -> str:
     return buf.getvalue()
 
 
-def _tweets_to_json(tweets: list[NormalizedTweet]) -> str:
-    """Serialize tweets to formatted JSON string."""
-    return json.dumps([t.model_dump(mode="json") for t in tweets], indent=2, default=str)
-
 
 def _tweets_to_html_report(tweets: list[NormalizedTweet], query_title: str) -> str:
     """Generate a clean standalone HTML report ready for printing, PDF export or sharing."""
@@ -288,37 +284,20 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
     st.markdown(header)
 
 
-    # Professional multi-format export bar with dynamic timestamped naming
-    st.markdown("##### Export")
-    exp1, exp2, exp3, exp4 = st.columns(4)
+    # Export bar — two purposeful formats:
+    #   CSV  -> spreadsheets / outreach tracking
+    #   HTML -> shareable report (browser Print = PDF)
+    exp1, exp2 = st.columns(2)
     with exp1:
         st.download_button(
-            "CSV · filtered",
+            "Export CSV",
             data=_tweets_to_csv(filtered),
-            file_name=_get_export_filename("filtered_leads", "csv"),
+            file_name=_get_export_filename("leads", "csv"),
             mime="text/csv",
             disabled=not filtered,
             use_container_width=True,
         )
     with exp2:
-        st.download_button(
-            "CSV · all tweets",
-            data=_tweets_to_csv(tweets),
-            file_name=_get_export_filename("all_tweets", "csv"),
-            mime="text/csv",
-            disabled=not tweets,
-            use_container_width=True,
-        )
-    with exp3:
-        st.download_button(
-            "JSON",
-            data=_tweets_to_json(filtered),
-            file_name=_get_export_filename("filtered_leads", "json"),
-            mime="application/json",
-            disabled=not filtered,
-            use_container_width=True,
-        )
-    with exp4:
         query_title = st.session_state.get("user_prompt", "Search Leads")
         st.download_button(
             "HTML report",
@@ -329,7 +308,15 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
             use_container_width=True,
         )
 
-    st.caption("The HTML report prints straight to PDF — Ctrl+P (Cmd+P on Mac).")
+    if hidden:
+        extras.append(f"🗂️ {len(hidden)} promotional/off-topic")
+    if below_slider > 0:
+        extras.append(f"⚙️ {below_slider} below your {min_score}-score slider")
+    if extras:
+        header += "  ·  " + "  ·  ".join(extras)
+    st.markdown(header)
+
+
 
     st.divider()
 

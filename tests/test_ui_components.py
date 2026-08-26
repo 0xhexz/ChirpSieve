@@ -83,13 +83,10 @@ def test_export_filename_dynamic_and_unique():
     assert fname.endswith(".csv")
 
 
-def test_tweets_to_json_and_html_report():
-    from ui.components import _tweets_to_html_report, _tweets_to_json
+def test_tweets_to_html_report():
+    from ui.components import _tweets_to_html_report
 
     t = _tweet()
-    json_str = _tweets_to_json([t])
-    assert '"tweet_id": "123"' in json_str
-
     html_str = _tweets_to_html_report([t], "Video Editor")
     assert "<title>ChirpSieve Report - Video Editor</title>" in html_str
     assert "John Doe" in html_str
