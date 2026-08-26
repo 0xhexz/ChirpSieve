@@ -41,7 +41,7 @@ def main() -> None:
         st.caption("Find people actively asking to buy your service.")
     with head_r:
         st.write("")  # align the toggle with the title line
-        st.toggle("Light mode", key="light_mode")
+        st.toggle("Light mode", key="light_mode", value=True)
 
     inject_css()
 
@@ -319,7 +319,7 @@ def render_search_page() -> None:
     if results is None:
         return
     if results:
-        render_results_feed(results, saved_ids=saved_ids)
+        render_results_feed(results)
     elif not st.session_state.get("last_search_failed"):
         st.info(
             "No relevant tweets found in this window. Try a wider timeframe "

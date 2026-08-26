@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 import streamlit as st
 
 from config import settings
+from core.cache_manager import get_saved_leads
 from core.data_models import NormalizedTweet
 
 
@@ -240,20 +241,14 @@ def render_saved_view(saved: list[NormalizedTweet]) -> None:
         render_tweet_card(t, is_saved=True)
 
 
-def render_results_feed(
-    tweets: list[NormalizedTweet], saved_ids=None
-) -> None:
+@st.fragment
+def render_results_feed(tweets: list[NormalizedTweet]) -> None:
     """Render the filter/export row and the scored tweet cards.
 
-    The caller is responsible for having run ``process_query`` already; this
-    function only filters/sorts the given list for display.
-
-    Args:
-        tweets: The scored tweets to display.
-        saved_ids: Tweet ids already in the Saved Leads store (stars render
-            as 'Saved' and stay disabled).
+    Runs as a fragment: star save/unsave clicks redraw ONLY this feed, never
+    the whole page. Saved ids are read fresh on every fragment run.
     """
-    saved_ids = saved_ids or set()
+    saved_ids = {t.tweet_id for t in get_saved_leads()}
     # --- Filter & export row (ARCHITECTURE.md §4.5) ---
     col1, col2 = st.columns([3, 2])
     with col1:
