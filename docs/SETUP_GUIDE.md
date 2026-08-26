@@ -200,8 +200,11 @@ http://localhost:8501). If it doesn't, copy that address into your browser.
 ### Changing your AI provider later
 
 Just edit the three `LLM_*` lines in your `.env` file (see Step 6), save, and
-**restart the app**. No other changes are needed. The Settings panel in the
-sidebar also lets you update keys and reminds you to restart.
+**restart the app**. No other changes are needed.
+
+> Keys are intentionally NOT editable from the app UI: secrets must never be
+> rendered into the browser. Edit `.env` directly — it is the single source
+> of truth for all keys (TwtAPI + LLM).
 
 ---
 

@@ -1,56 +1,19 @@
 """Sidebar rendering (ARCHITECTURE.md §4.5).
 
-Sections: ⚙️ Settings (env-var editing), 📊 Usage Stats, and 🕘 Search
-History (permanent store). Presentation-only — no external API calls
-(AGENT.md Rule 3). Saving keys uses ``dotenv.set_key`` to write to the
-local .env file.
+Sections: 📊 Usage Stats and 🕘 Search History (permanent store).
+Presentation-only — no external API calls (AGENT.md Rule 3).
+
+API keys are deliberately NOT editable from the UI: secrets must never be
+rendered into the browser (a password field still ships the value to the
+client). Edit the .env file directly instead — see README / .env.example.
 """
 
-import os
-
 import streamlit as st
-from dotenv import set_key
-
-# The 4 environment variables editable from the UI (TwtAPI-only build).
-_ENV_FIELDS = [
-    ("TWTAPI_KEY", "TwtAPI Key", True),
-    ("LLM_API_KEY", "LLM API Key", True),
-    ("LLM_BASE_URL", "LLM Base URL", False),
-    ("LLM_MODEL", "LLM Model", False),
-]
-
-_ENV_PATH = ".env"
 
 
 def render_sidebar() -> None:
-    """Render the sidebar: Settings, Usage Stats, and Search History."""
+    """Render the sidebar: Usage Stats and Search History."""
     with st.sidebar:
-        st.header("⚙️ Settings")
-        st.caption("Switch LLM providers by editing the base URL, key, and model.")
-
-        with st.form("settings_form"):
-            values: dict[str, str] = {}
-            for env_key, label, is_secret in _ENV_FIELDS:
-                current = os.getenv(env_key, "") or ""
-                values[env_key] = st.text_input(
-                    label,
-                    value=current,
-                    type="password" if is_secret else "default",
-                )
-            saved = st.form_submit_button("💾 Save Keys")
-
-        if saved:
-            try:
-                for env_key, value in values.items():
-                    # Persist to the local .env; empty values are still written
-                    # so the user can clear a key intentionally.
-                    set_key(_ENV_PATH, env_key, value)
-                st.warning("Restart the app to apply new keys.")
-            except OSError as e:
-                st.error(f"Could not write .env: {e}")
-
-        st.divider()
-
         st.header("📊 Usage Stats")
         search_count = st.session_state.get("search_count", 0)
         last_source = st.session_state.get("last_source", "—")
