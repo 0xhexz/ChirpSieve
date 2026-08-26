@@ -290,10 +290,14 @@ def process_query(
     from core.intent_classifier import classify_and_score
     from core.twitter_fetcher import build_query_string, fetch_for_query
 
+    from core.errors import SearchCancelled
+
     def emit(evt: dict) -> None:
         if progress:
             try:
                 progress(evt)
+            except SearchCancelled:
+                raise  # user asked to stop — unwind now
             except Exception:  # a UI glitch must never kill the pipeline
                 logger.exception("progress callback failed")
 

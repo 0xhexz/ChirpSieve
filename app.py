@@ -6,11 +6,15 @@ search inputs to the ``process_query`` pipeline. This module is the only place
 the UI and core layers are joined together.
 """
 
+import queue
+import time
+import threading
+
 import streamlit as st
 from dotenv import load_dotenv
 
 from core.cache_manager import get_saved_leads, initialize_db
-from core.errors import SearchError
+from core.errors import SearchCancelled, SearchError
 from core.query_processor import process_query
 from ui.components import render_results_feed, render_saved_view
 from ui.sidebar import render_sidebar
@@ -68,6 +72,46 @@ def render_saved_page(count: int) -> None:
         return
     render_saved_view(saved_leads)
 
+
+
+def _event_lines(evt: dict) -> tuple[str, str]:
+    """Map a pipeline progress event to (status label, log line)."""
+    stage = evt.get("stage")
+    if stage == "extract":
+        return "Understanding your niche…", "Understanding your niche…"
+    if stage == "plan":
+        line = f"Plan ready — {evt['n_nouns']} keyword groups"
+        return line, line
+    if stage == "fetch":
+        line = f"Fetched {evt['count']} raw tweets from X"
+        return line, line
+    if stage == "score":
+        return f"Scoring tweets… {evt['done']}/{evt['total']}", ""
+    if stage == "save":
+        return "Saving to history…", "Saving to history…"
+    return "Working…", ""
+
+
+def _run_search_worker(q, cancel_evt, prompt, service, tf, cs, ce, sid):
+    """Pipeline thread: pushes ('evt'|'done'|'cancelled'|'error', payload)."""
+    def cb(evt):
+        if cancel_evt.is_set():
+            raise SearchCancelled()
+        q.put(("evt", evt))
+
+    try:
+        res = process_query(
+            prompt, service,
+            timeframe=tf, custom_start=cs, custom_end=ce,
+            session_id=sid, progress=cb,
+        )
+        q.put(("done", res))
+    except SearchCancelled:
+        q.put(("cancelled", None))
+    except SearchError as se:
+        q.put(("error", se))
+    except Exception as e:  # noqa: BLE001
+        q.put(("exception", e))
 
 
 def render_search_page() -> None:
@@ -155,108 +199,117 @@ def render_search_page() -> None:
 
     # Every search is live — history is an archive, never a replay source.
     #
-    # Two-phase button: phase 1 click flips running_search and reruns so the
-    # label/disabled state updates BEFORE the long pipeline blocks the thread.
+    # Persistent outcome banners (survive the post-fragment rerun).
+    if st.session_state.get("last_error_msg"):
+        st.error(st.session_state["last_error_msg"])
+    elif st.session_state.get("last_info_msg"):
+        st.info(st.session_state["last_info_msg"])
+
+    # Search button with live state: Find leads -> Searching… -> Re-run.
     running = st.session_state.get("running_search", False)
+    has_prev = bool(st.session_state.get("results"))
     clicked = st.button(
-        "Searching…" if running else "Find leads",
+        "Searching…" if running else ("Re-run search" if has_prev else "Find leads"),
         type="primary",
         use_container_width=True,
         disabled=running,
+        help=("Same inputs, fresh live results" if has_prev and not running else None),
     )
     if clicked:
+        st.session_state.pop("last_error_msg", None)
         st.session_state["running_search"] = True
         st.rerun()
 
+    # Stale-flag guards (inputs vanished or invalid between phases).
     if running and not user_prompt.strip():
         st.warning("Enter a search prompt first.")
         st.session_state["running_search"] = False
     elif running and not dates_ok:
-        # date-range error is already displayed above
         st.session_state["running_search"] = False
 
-    should_run = (
-        running
-        and bool(user_prompt.strip())
-        and dates_ok
-    )
-    if should_run:
+    if st.session_state.get("running_search") and user_prompt.strip() and dates_ok:
         effective_service = service_description.strip() or user_prompt.strip()
+        cancel_evt = threading.Event()
+        q: queue.Queue = queue.Queue()
+        st.session_state["search_log"] = []
+        st.session_state["search_label"] = "Starting live search…"
+        st.session_state["cancel_search"] = cancel_evt
+        threading.Thread(
+            target=_run_search_worker,
+            args=(q, cancel_evt, user_prompt.strip(), effective_service,
+                  timeframe_val, custom_start, custom_end,
+                  st.session_state["session_id"]),
+            daemon=True,
+        ).start()
 
-        status = st.status("Starting live search…", expanded=True)
+        @st.fragment(run_every=1)
+        def _live_panel():
+            log = st.session_state.setdefault("search_log", [])
+            terminal = None
 
-        def on_event(evt: dict) -> None:
-            stage = evt.get("stage")
-            if stage == "extract":
-                status.write("Understanding your niche…")
-            elif stage == "plan":
-                status.write(
-                    f"Plan ready — {evt['n_nouns']} keyword groups"
+            while True:
+                try:
+                    kind, payload = q.get_nowait()
+                except queue.Empty:
+                    break
+                if kind == "evt":
+                    label, line = _event_lines(payload)
+                    st.session_state["search_label"] = label
+                    if line:
+                        log.append(line)
+                else:
+                    terminal = (kind, payload)
+                    break
+
+            status = st.status(
+                st.session_state.get("search_label", "Working…"), expanded=True
+            )
+            for line in log:
+                status.write(line)
+
+            if st.button("Stop search"):
+                st.session_state["cancel_search"].set()
+
+            if terminal is None:
+                return  # keep polling next tick
+
+            kind, payload = terminal
+            st.session_state["running_search"] = False
+            st.session_state["last_error_msg"] = None
+            if kind == "done":
+                buyers = sum(
+                    1 for t in payload
+                    if not t.feed_excluded and t.intent_label == "seeking_help"
                 )
-                status.code(evt["query"])
-            elif stage == "fetch":
-                status.update(label=f"Found {evt['count']} raw tweets")
-                status.write(f"Fetched {evt['count']} raw tweets from X")
-            elif stage == "score":
-                done, total = evt["done"], evt["total"]
-                status.update(
-                    label=f"Scoring tweets… {done}/{total}", expanded=True
+                status.update(label=f"Done — {buyers} genuine buyers in feed",
+                              state="complete", expanded=False)
+                st.session_state["search_count"] = (
+                    st.session_state.get("search_count", 0) + 1
                 )
-
-        failed = False
-        try:
-            results = process_query(
-                user_prompt,
-                effective_service,
-                timeframe=timeframe_val,
-                custom_start=custom_start,
-                custom_end=custom_end,
-                session_id=st.session_state["session_id"],
-                progress=on_event,
-            )
-            buyers = sum(
-                1
-                for t in results
-                if not t.feed_excluded and t.intent_label == "seeking_help"
-            )
-            status.update(
-                label=f"Done — {buyers} genuine buyers in feed",
-                state="complete",
-                expanded=False,
-            )
-        except SearchError as se:
-            status.update(label="Search failed", state="error", expanded=False)
-            if se.stage == "extract":
-                st.error(se.message)
+                st.session_state["last_source"] = "TwtAPI (Live)"
+                st.session_state["last_search_failed"] = False
+                st.session_state["results"] = payload
+            elif kind == "cancelled":
+                status.update(label="Stopped", state="error")
+                st.session_state["last_info_msg"] = "Search stopped — nothing was saved."
+            elif kind == "error":
+                se = payload
+                status.update(label="Search failed", state="error", expanded=False)
+                msg = se.message if se.stage == "extract" else f"Data source problem — {se.message}"
+                st.session_state["last_error_msg"] = msg
+                st.session_state["last_search_failed"] = True
+                st.session_state.setdefault("results", [])
             else:
-                st.error(f"Data source problem — {se.message}")
-            results, failed = [], True
-        except Exception as e:  # noqa: BLE001 — last-resort UI guard
-            status.update(label="Unexpected error", state="error", expanded=False)
-            msg = str(e)
-            if "401" in msg or "403" in msg:
-                hint = "An API key was rejected. Check .env keys."
-            elif "429" in msg:
-                hint = "Provider rate limit hit. Wait a minute and retry."
-            else:
-                hint = "Something went wrong. Details are in the server log."
-            st.error(f"{hint} ({type(e).__name__})")
-            results, failed = [], True
+                status.update(label="Unexpected error", state="error")
+                st.session_state["last_error_msg"] = (
+                    f"{type(payload).__name__} — details in server log."
+                )
+                st.session_state["last_search_failed"] = True
 
-        if failed:
-            # Keep the previous feed hidden; an error is NOT 'empty market'.
-            st.session_state["results"] = []
-            st.session_state["last_search_failed"] = True
-        else:
-            # Track usage stats for the sidebar.
-            st.session_state["search_count"] = (
-                st.session_state.get("search_count", 0) + 1
-            )
-            st.session_state["last_source"] = "TwtAPI (Live)"
-            st.session_state["last_search_failed"] = False
-            # Persist results across reruns (filter/sort re-render).
-            st.session_state["results"] = results
-        st.session_state["running_search"] = False
+            time.sleep(0.6)          # let the final frame paint
+            st.rerun(scope="app")    # leave fragment; full page redraws
+
+        _live_panel()
 
     # Feed rendering (fresh searches AND history Loads land here).
     saved_ids = {t.tweet_id for t in get_saved_leads()}

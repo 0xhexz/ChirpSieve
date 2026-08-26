@@ -19,3 +19,14 @@ class SearchError(RuntimeError):
         super().__init__(message)
         self.stage = stage
         self.message = message
+
+
+class SearchCancelled(SearchError):
+    """Raised inside a pipeline when the user stops an in-flight search.
+
+    The progress callback raises this; stage boundaries let it propagate so
+    the worker thread unwinds quickly and reports 'cancelled'.
+    """
+
+    def __init__(self) -> None:
+        super().__init__("cancel", "Search stopped by user.")
