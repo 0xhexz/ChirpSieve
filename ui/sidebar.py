@@ -170,6 +170,7 @@ def _history_fragment() -> None:
         c_yes, c_no = st.columns(2)
         c_yes.button(
             "Delete everything",
+            key="clear_all_delete",
             type="primary",
             disabled=typed.strip() != "ChirpSieve",
             use_container_width=True,
@@ -177,7 +178,9 @@ def _history_fragment() -> None:
         )
         c_no.button(
             "Cancel",
+            key="clear_all_cancel",
             use_container_width=True,
             on_click=_cancel_clear_all,
         )
-    elif st.button("Clear all…", on_click=_arm_clear_all): st.session_state["confirm_clear_history"] = True
+    elif st.button("Clear all…", key="clear_all_arm", on_click=_arm_clear_all):
+        pass
