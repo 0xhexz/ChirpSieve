@@ -81,6 +81,29 @@ _CSS_TEMPLATE = Template("""
     section[data-testid="stSidebar"] [data-testid="stMetricLabel"] p { color: $MUTED !important; }
 
     /* ================= Inputs ================= */
+    /* Placeholders must stay readable on dark input backgrounds */
+    div[data-testid="stTextInput"] input::placeholder,
+    div[data-testid="stTextArea"] textarea::placeholder,
+    div[data-testid="stDateInput"] input::placeholder,
+    input::placeholder, textarea::placeholder {
+        color: $MUTED !important; opacity: 1 !important;
+    }
+    /* Calendar / chevron icons inherit muted tone */
+    div[data-testid="stDateInput"] svg,
+    div[data-testid="stSelectbox"] svg,
+    div[data-testid="stTextInput"] button svg { fill: $MUTED; }
+
+    /* Modal dialogs follow the same surfaces as cards */
+    [data-testid="stDialog"] div[role="dialog"] {
+        background: $CARD !important;
+        border: 1px solid $BORDER !important;
+        border-radius: 12px !important;
+    }
+    [data-testid="stDialog"] h2,
+    [data-testid="stDialog"] p,
+    [data-testid="stDialog"] span,
+    [data-testid="stDialog"] label { color: $TEXT !important; }
+
     div[data-testid="stTextInput"] input,
     div[data-testid="stTextArea"] textarea,
     div[data-testid="stDateInput"] input,
