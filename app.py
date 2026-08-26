@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 from core.cache_manager import get_saved_leads, initialize_db
 from core.errors import SearchError
 from core.query_processor import process_query
-from ui.components import render_results_feed
+from ui.components import render_results_feed, render_saved_view
 from ui.sidebar import render_sidebar
 from ui.styles import inject_css
 
@@ -30,10 +30,18 @@ def main() -> None:
 
     st.session_state.setdefault("session_id", uuid.uuid4().hex)
 
-    render_sidebar()
+    # Header: brand left, theme toggle right (CSS reads it on this same run).
+    head_l, head_r = st.columns([5, 1])
+    with head_l:
+        st.title("🎯 ChirpSieve")
+        st.caption("Find people actively asking to buy your service.")
+    with head_r:
+        st.write("")  # align the toggle with the title line
+        st.toggle("Light mode", key="light_mode")
 
-    st.title("🎯 ChirpSieve")
-    st.caption("Find people actively asking to buy your service.")
+    inject_css()
+
+    render_sidebar()
 
     user_prompt = st.text_input(
         "Search",
@@ -199,16 +207,32 @@ def main() -> None:
                 # Persist results across reruns (filter/sort re-render).
                 st.session_state["results"] = results
 
-    results = st.session_state.get("results")
-    saved_ids = {t.tweet_id for t in get_saved_leads()}
-    if results is not None:
-        if results:
-            render_results_feed(results, saved_ids=saved_ids)
-        elif not st.session_state.get("last_search_failed"):
+    saved_leads = get_saved_leads()
+    tab_results, tab_saved = st.tabs(
+        [f"Results", f"Saved · {len(saved_leads)}"]
+    )
+
+    with tab_results:
+        results = st.session_state.get("results")
+        if results is not None:
+            if results:
+                render_results_feed(
+                    results, saved_ids={t.tweet_id for t in saved_leads}
+                )
+            elif not st.session_state.get("last_search_failed"):
+                st.info(
+                    "No relevant tweets found in this window. Try a wider "
+                    "timeframe or rephrase the search."
+                )
+
+    with tab_saved:
+        if not saved_leads:
             st.info(
-                "No relevant tweets found in this window. Try a wider "
-                "timeframe or rephrase the search."
+                "Nothing saved yet — hit ☆ on a lead in the Results tab and "
+                "it will live here permanently."
             )
+        else:
+            render_saved_view(saved_leads)
 
 
 if __name__ == "__main__":

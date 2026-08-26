@@ -34,18 +34,7 @@ def render_sidebar() -> None:
 
         saved = cache_manager.get_saved_leads()
         st.header(f"Saved Leads · {len(saved)}")
-        if not saved:
-            st.caption("Star a lead in the feed to keep it here forever.")
-        else:
-            for t in saved:
-                snippet = (t.content or "")[:70]
-                with st.expander(f"{t.author_name} — {t.relevance_score}/100"):
-                    st.write(t.content)
-                    if t.tweet_url:
-                        st.link_button("Open on X ↗", t.tweet_url)
-                    if st.button("Remove", key=f"unsave_{t.tweet_id}"):
-                        cache_manager.delete_saved_lead(t.tweet_id)
-                        st.rerun()
+        st.caption("Open the ⭐ Saved tab on the main page to view or remove.")
 
         st.divider()
 
@@ -82,46 +71,69 @@ def render_sidebar() -> None:
                 meta = f"{created} · {s['n_results']} leads"
                 if svc:
                     meta += f" · {svc[:24]}"
+                qh = s["query_hash"]
+                armed = st.session_state.setdefault("armed_delete", {})
                 with st.container(border=True):
                     st.markdown(f"**{title}**")
                     st.caption(meta)
-                    b_load, b_del = st.columns(2)
-                    with b_load:
-                        if st.button(
-                            "Load",
-                            key=f"load_{s['query_hash']}",
+                    if armed.get(qh):
+                        # Per-item confirmation: first Delete click only arms.
+                        c_yes, c_no = st.columns(2)
+                        if c_yes.button(
+                            "Confirm",
+                            key=f"delok_{qh}",
+                            type="primary",
                             use_container_width=True,
                         ):
-                            loaded = cache_manager.load_search(s["query_hash"])
-                            if loaded is not None:
-                                st.session_state["results"] = loaded
-                                st.session_state["user_prompt"] = s["query_text"]
-                                st.session_state["service_description"] = s[
-                                    "service_description"
-                                ]
-                                st.rerun()
-                    with b_del:
-                        if st.button(
-                            "Delete",
-                            key=f"del_{s['query_hash']}",
-                            use_container_width=True,
-                        ):
-                            cache_manager.delete_search(s["query_hash"])
+                            cache_manager.delete_search(qh)
+                            armed.pop(qh, None)
                             st.rerun()
+                        if c_no.button(
+                            "Cancel", key=f"delno_{qh}", use_container_width=True
+                        ):
+                            armed.pop(qh, None)
+                            st.rerun()
+                    else:
+                        b_load, b_del = st.columns(2)
+                        with b_load:
+                            if st.button(
+                                "Load", key=f"load_{qh}", use_container_width=True
+                            ):
+                                loaded = cache_manager.load_search(qh)
+                                if loaded is not None:
+                                    st.session_state["results"] = loaded
+                                    st.session_state["user_prompt"] = s["query_text"]
+                                    st.session_state["service_description"] = s[
+                                        "service_description"
+                                    ]
+                                    st.rerun()
+                        with b_del:
+                            if st.button("Delete", key=f"del_{qh}", use_container_width=True):
+                                armed[qh] = True
+                                st.rerun()
 
-        # Two-step destructive action: the first click only arms confirmation,
-        # so a stray click can never wipe the permanent archive.
+        # Type-to-confirm for the nuclear option: no stray click or accidental
+        # Enter press can wipe the permanent archive.
         if not searches:
             return
 
         if st.session_state.get("confirm_clear_history"):
-            st.warning(f"Delete ALL {len(searches)} listed searches?")
+            st.warning(f"This deletes ALL {len(searches)} searches permanently.")
+            typed = st.text_input(
+                'Type "ChirpSieve" to confirm', key="clear_all_typed"
+            )
             c_yes, c_no = st.columns(2)
-            if c_yes.button("Yes, delete", type="primary"):
+            disabled = typed.strip() != "ChirpSieve"
+            if c_yes.button(
+                "Delete everything",
+                type="primary",
+                disabled=disabled,
+                use_container_width=True,
+            ):
                 cache_manager.clear_all_searches()
                 st.session_state["confirm_clear_history"] = False
                 st.rerun()
-            if c_no.button("Cancel"):
+            if c_no.button("Cancel", use_container_width=True):
                 st.session_state["confirm_clear_history"] = False
                 st.rerun()
         else:

@@ -213,7 +213,24 @@ def _tweets_to_html_report(tweets: list[NormalizedTweet], query_title: str) -> s
 </html>"""
 
 
-def render_results_feed(tweets: list[NormalizedTweet], saved_ids=None) -> None:
+def render_saved_view(saved: list[NormalizedTweet]) -> None:
+    """Render the Saved Leads view on the main page (read + remove)."""
+    from core.cache_manager import delete_saved_lead
+
+    for t in saved:
+        render_tweet_card(t)
+        _, btn = st.columns([3.4, 1])
+        with btn:
+            if st.button(
+                "Remove", key=f"rmv_{t.tweet_id}", use_container_width=True
+            ):
+                delete_saved_lead(t.tweet_id)
+                st.rerun()
+
+
+def render_results_feed(
+    tweets: list[NormalizedTweet], saved_ids=None, show_save: bool = True
+) -> None:
     """Render the filter/export row and the scored tweet cards.
 
     The caller is responsible for having run ``process_query`` already; this
@@ -316,15 +333,18 @@ def render_results_feed(tweets: list[NormalizedTweet], saved_ids=None) -> None:
 
         for tweet in filtered:
             render_tweet_card(tweet)
-            is_saved = tweet.tweet_id in saved_ids
-            if st.button(
-                "✓ Saved" if is_saved else "☆ Save this lead",
-                key=f"save_{tweet.tweet_id}",
-                disabled=is_saved,
-                use_container_width=True,
-            ):
-                save_lead(tweet, st.session_state.get("user_prompt", ""))
-                st.rerun()
+            if show_save:
+                is_saved = tweet.tweet_id in saved_ids
+                _, btn = st.columns([3.4, 1])
+                with btn:
+                    if st.button(
+                        "✓ Saved" if is_saved else "☆ Save",
+                        key=f"save_{tweet.tweet_id}",
+                        disabled=is_saved,
+                        use_container_width=True,
+                    ):
+                        save_lead(tweet, st.session_state.get("user_prompt", ""))
+                        st.rerun()
 
     if hidden:
         with st.expander(
