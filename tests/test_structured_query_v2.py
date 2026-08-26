@@ -75,11 +75,28 @@ def test_combo_mode_quotes_multiword_phrases_only():
 
 def test_combo_mode_caps_lists():
     verbs = [f"v{i}" for i in range(9)]  # 9 > cap 8
-    nouns = [f"n{i}" for i in range(5)]  # 5 > cap 4
+    nouns = [f"n{i}" for i in range(7)]  # 7 > cap 6
     q = build_query_string(_sq(intent_phrases=verbs, target_nouns=nouns))
     assert "v8" not in q
-    assert "n4" not in q
+    assert "n6" not in q
     assert "v0" in q and "n0" in q
+
+
+def test_explorer_terms_join_noun_pool():
+    """v2.5b: ungrounded explorer bets widen the net inside the noun group."""
+    q = build_query_string(
+        _sq(
+            intent_phrases=["need"],
+            target_nouns=["video editor"],
+            explorer_terms=["premiere pro", "capcut"],
+        )
+    )
+    # Explorer terms are OR-ed into the noun group alongside core nouns;
+    # multi-word ones quoted, single words stay bare per the quoting rule.
+    assert '"video editor"' in q and '"premiere pro"' in q and "capcut" in q
+    # They do NOT leak outside the noun group: one paren group (nouns);
+    # the lone verb needs no group.
+    assert q.count("(") == 1
 
 
 def test_legacy_mode_unchanged_when_v2_fields_absent():

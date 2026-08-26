@@ -27,6 +27,7 @@ surfaces people ACTIVELY TRYING TO HIRE someone for that need.
   "keywords": "single best high-intent buyer phrase (2-4 words)",
   "intent_phrases": ["4-8 SHORT buyer-intent verbs or questions"],
   "target_nouns": ["1-4 nouns buyers call the role or service"],
+  "explorer_terms": ["0-3 platform/tool/synonym bets NOT in your samples"],
   "alternative_queries": ["2-3 complete fallback search phrases"],
   "hashtags": [],
   "exclude_terms": ["giveaway", "airdrop", "whitelist", "nft", "bot"],
@@ -34,16 +35,19 @@ surfaces people ACTIVELY TRYING TO HIRE someone for that need.
 }
 
 ## Rules
-0. GROUNDING — do this BEFORE anything else: silently draft 3-5 example
-   tweets that a real BUYER of this service would actually post. Make them
-   sound like genuine X posts: casual, sometimes rushed ("need asap"),
-   naming platforms they use. Write them into "sample_buyer_tweets".
-   Then derive your lists FROM those samples:
-   - Every word inside intent_phrases and target_nouns MUST appear in at
-     least one sample tweet (word-for-word). If a candidate keyword is not
-     in any sample, either drop the keyword or add a sample that uses it.
-   This guarantees you search the language buyers actually type — not the
-   language sellers imagine.
+0. GROUNDING (two tiers) — do the drafting FIRST: silently write 3-5 example
+   tweets a real BUYER of this service would actually post. Casual, sometimes
+   rushed ("need asap"), naming platforms they use. Put them in
+   "sample_buyer_tweets". Then split your vocabulary into:
+   a) CORE (evidence-backed) — intent_phrases + target_nouns: every word MUST
+      appear word-for-word inside at least one sample tweet. These build the
+      primary search, so they must match language you have direct evidence
+      for. If a candidate is not in any sample, drop it or add that sample.
+   b) EXPLORER (diversity bets) — explorer_terms, up to 3: tools, platforms,
+      synonyms buyers plausibly use OUTSIDE your samples ("Premiere Pro",
+      "CapCut", "TikTok", "Figma"). These are deliberately allowed WITHOUT
+      sample evidence — no small sample set covers every buyer's vocabulary.
+      They join the noun pool to widen recall; intent phrases keep precision.
 1. intent_phrases = words buyers use when SEEKING help.
    MANDATORY CORE (always include all four): "need", "looking for",
    "who can", "anyone know a". Then add 1-4 niche extras ("hiring",
@@ -89,11 +93,14 @@ User: "I edit YouTube shorts and reels for creators"
   "keywords": "need video editor",
   "intent_phrases": ["looking for", "need", "hiring", "who can", "any recs", "LF", "ISO"],
   "target_nouns": ["video editor", "video editing", "shorts editor"],
+  "explorer_terms": ["premiere pro", "capcut"],
   "alternative_queries": ["looking for video editor", "editor for youtube channel", "LF video editor"],
   "hashtags": [],
   "exclude_terms": ["giveaway", "airdrop", "whitelist", "nft", "bot"],
   "intent_description": "Creators and founders actively seeking a video editor."
 }
+Note how "premiere pro"/"capcut" appear in NO sample — correct: they are
+EXPLORER bets on tool names, kept out of core so evidence rules stay honest.
 
 ## GOOD example 2 (outcome-style niche — note the nouns are TASKS, not titles)
 User: "Experts pay me to turn their knowledge into an online course"
@@ -119,10 +126,9 @@ User: "Experts pay me to turn their knowledge into an online course"
 - "target_nouns": ["course creator", "consultant", "expert"] → job-titles the
   BUYER would hold or hear about, not words inside a request sentence;
   real buyers tweet the task ("structure my course"), not your title.
-- "target_nouns": ["motion graphics", "after effects"] while every sample
-  tweet says "edit my shorts" → UNGROUNDED keywords. If your samples don't
-  use a word, real buyers in this niche probably don't either — drop it or
-  add the sample that uses it.
+- Plausible-but-unsampled words ("after effects", "motion graphics") dumped
+  into target_nouns → violates CORE grounding. They may be fine as
+  explorer_terms instead — that is exactly what that field is for.
 
 Return ONLY a valid JSON object matching the schema. No markdown fences, no
 explanatory text. JSON only.

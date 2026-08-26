@@ -60,8 +60,16 @@ def build_query_string(sq: StructuredQuery) -> str:
     )
     if combo_mode:
         verbs = [_format_phrase(p) for p in sq.intent_phrases if p and p.strip()]
-        nouns = [_format_phrase(p) for p in sq.target_nouns if p and p.strip()]
-        verbs, nouns = verbs[:8], nouns[:4]  # hard caps
+        # Noun pool = grounded core nouns + ungrounded explorer bets
+        # (platforms/tools/synonyms beyond the model's sample evidence).
+        core_nouns = getattr(sq, "target_nouns", None) or []
+        explorer = getattr(sq, "explorer_terms", None) or []
+        nouns = [
+            _format_phrase(p)
+            for p in [*core_nouns, *explorer]
+            if p and p.strip()
+        ]
+        verbs, nouns = verbs[:8], nouns[:6]  # hard caps
 
         def _group(items: list[str]) -> str:
             if not items:
