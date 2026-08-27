@@ -54,7 +54,9 @@ def main() -> None:
     # (positioned via CSS in ui/styles.py, top-right of stHeader).
     st.title("🎯 ChirpSieve")
     st.caption("Find people actively asking to buy your service.")
-    st.toggle("Light mode", key="light_mode", value=True)
+    st.session_state.setdefault("light_mode", True)
+    mode_label = "☀️ Light mode" if st.session_state["light_mode"] else "🌙 Dark mode"
+    st.toggle(mode_label, key="light_mode", value=True)
 
     inject_css()
 

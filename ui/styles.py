@@ -51,43 +51,23 @@ _THEMES = {
 
 _CSS_TEMPLATE = Template("""
 <style>
-    /* Keep Streamlit's system header VISIBLE — it carries the sidebar
-       toggle (hamburger) + app menu, which the user needs to open the
-       sidebar (Starred, Search History/archive, Stats, Monitoring).
-       Hiding it (display:none) made the sidebar impossible to open.
-       Style it to match the theme instead of the native dark bar. */
-    header[data-testid="stHeader"] {
-        background: $SURFACE !important;
-        border-bottom: 1px solid $BORDER !important;
-        box-shadow: none !important;
-    }
-    header[data-testid="stHeader"] button,
-    header[data-testid="stHeader"] [data-testid="stSidebarCollapseButton"],
-    header[data-testid="stHeader"] [data-testid="stMainMenuButton"] {
-        background: transparent !important;
-        border: none !important;
-        color: $TEXT !important;
-    }
-    header[data-testid="stHeader"] svg,
-    header[data-testid="stHeader"] [data-testid="stSidebarCollapseButton"] svg,
-    header[data-testid="stHeader"] [data-testid="stMainMenuButton"] svg {
-        fill: $TEXT !important;
-    }
-    header[data-testid="stHeader"] button:hover,
-    header[data-testid="stHeader"] [data-testid="stSidebarCollapseButton"]:hover,
-    header[data-testid="stHeader"] [data-testid="stMainMenuButton"]:hover {
-        background: $CARD !important;
+    /* REMOVE Streamlit's system header entirely (hamburger + ⋮ app menu +
+       Deploy bar) — owner wants zero Streamlit chrome anywhere. The sidebar
+       is forced open (initial_sidebar_state='expanded' in app.py) and the
+       sidebar's own collapse button is hidden below so a user can never get
+       stuck in a collapsed state with no header button to reopen it. */
+    header[data-testid="stHeader"] { display: none !important; }
+    section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] {
+        display: none !important;
     }
 
-    /* Theme toggle floats on the system header bar (top-right pill).
-       The st-key-light_mode class (Streamlit appends st-key-{widget_key})
-       is the stable hook — no fragile :has with data-baseweb needed.
-       Fixed position removes it from the document flow, so no gap. */
+    /* Theme toggle floats at the top-right of the app canvas (no header to
+       anchor to). st-key-light_mode is the stable Streamlit widget hook. */
     .st-key-light_mode {
         position: fixed !important;
-        top: 1rem !important;         /* vertically centered with the hamburger row */
-        right: 7.5rem !important;   /* left of Streamlit's Deploy/app-menu buttons */
-        z-index: 1000000 !important; /* above stToolbar (z 999990) so it is clickable */
+        top: 0.9rem !important;
+        right: 1rem !important;
+        z-index: 1000000 !important;
         width: auto !important;
         height: auto !important;
         margin: 0 !important;
@@ -202,6 +182,24 @@ _CSS_TEMPLATE = Template("""
     [data-testid="stDialog"] span,
     [data-testid="stDialog"] label { color: $TEXT !important; }
 
+    /* Header three-dot (⋮) app menu popover — the native base theme keeps a
+       dark background even in light mode (menu text was dark-on-dark). */
+    [data-testid="stMainMenuPopover"] {
+        background: $SURFACE !important;
+        border: 1px solid $BORDER !important;
+        border-radius: 8px !important;
+        box-shadow: 0 4px 12px rgba(0,0,0,.12);
+    }
+    [data-testid="stMainMenuPopover"] [data-testid="stMainMenuItemLabel"] {
+        color: $TEXT !important;
+    }
+    [data-testid="stMainMenuPopover"] [data-testid="stMainMenuDivider"] {
+        background: $BORDER !important;
+    }
+    [data-testid="stMainMenuPopover"] [data-testid="stMainMenuRecordingIndicator"] {
+        color: $MUTED !important;
+    }
+
     div[data-testid="stTextInput"] input,
     div[data-testid="stTextArea"] textarea,
     div[data-testid="stDateInput"] input,
@@ -216,6 +214,19 @@ _CSS_TEMPLATE = Template("""
     div[data-testid="stSelectbox"] input {
         color: $TEXT !important;
         caret-color: $TEXT !important;
+    }
+
+    /* Slider (Minimum Relevance Score) — the native base theme (dark) makes
+       the track transparent/white in light mode. Force the rail colour and
+       ensure the value label and tick marks follow the theme. */
+    [data-testid="stSlider"] [class*="e23vpic5"] {
+        background: $BORDER !important;
+    }
+    [data-testid="stSlider"] [data-testid="stSliderThumbValue"] p {
+        color: $ACCENT !important;
+    }
+    [data-testid="stSlider"] [data-testid="stSliderTickBar"] p {
+        color: $MUTED !important;
     }
     /* Selectbox dropdown popup — Streamlit 1.62 uses this testid (NOT
        baseweb). The native base theme gives it a black background even in
