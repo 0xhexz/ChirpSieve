@@ -52,10 +52,13 @@ _THEMES = {
 _CSS_TEMPLATE = Template("""
 <style>
     /* REMOVE Streamlit's system header entirely (hamburger + ⋮ app menu +
-       Deploy bar) — owner wants zero Streamlit chrome. The sidebar's native
-       collapse button (bottom of panel) + drag-to-collapse are preserved so
-       the user can show/hide the panel without any server-roundtrip lag. */
+       Deploy bar) — the sidebar stays open at its ideal size (300px) and
+       its native collapse button is hidden too so a user can never get
+       stuck with no header hamburger to re-open it. */
     header[data-testid="stHeader"] { display: none !important; }
+    section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] {
+        display: none !important;
+    }
 
     /* Theme toggle floats at the top-right of the app canvas (no header to
        anchor to). st-key-light_mode is the stable Streamlit widget hook. */
