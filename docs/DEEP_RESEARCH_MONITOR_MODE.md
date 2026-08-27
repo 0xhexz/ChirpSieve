@@ -1,10 +1,14 @@
 # 🔬 Deep Research — Gap 1: Real-Time Monitoring ("Monitor" mode)
 
-**Date:** 2026-08-27 · **Status:** ✅ **SHIPPED** (Option A implemented — see
-`app.py::_render_monitor_section`, `tests/test_monitor_mode.py`; 128 tests pass).
-This doc is the research/design record; the shipped flow matches §4 with the
-`new_ids` set replacing a model flag, intervals up to 12 h, and monitor stopping
-on manual search / New Search / Load.
+**Date:** 2026-08-27 · **Status:** ✅ **SHIPPED — superseded by the multi-monitor page.**
+The owner then requested a dedicated **Monitoring page** (see §9 below), so the
+single-search "monitor this search" bar was replaced by a full multi-monitor
+system: `core/monitor_manager.py` (DB-backed lifecycle + refresh bookkeeping),
+`core/telegram_bot.py` (instant per-tweet Telegram push), `ui/monitor_page.py`
+(page with create/pause/resume/edit/delete + Telegram recipient management) and
+a background engine fragment in `app.py::_monitor_engine` that refreshes due
+monitors on every page. §1–§8 below remain the research/design record; §9
+documents the shipped superset.
 **Bounty requirement:** *"Monitor Twitter/X in real time for posts matching a given intent."*
 **Owner decision to respect:** keyword mode = short keywords; full sentences → NL mode (no verb-stripping).
 
@@ -240,3 +244,39 @@ less than a full fresh search.
 - [ ] "Stop monitoring" halts; bar disappears
 - [ ] No ghost buttons / no duplicate feed cards (fragment regression check)
 - [ ] Cost estimate banner visible
+
+---
+
+## 9. Shipped superset — Multi-Monitor page + Telegram (owner request)
+
+The single-search monitor bar was replaced by a full monitoring system:
+
+**Page (sidebar → 🛰️ Monitoring):**
+- Overview metrics: running / paused / 🔔 new leads / aggregate TwtAPI calls-per-month.
+- **➕ New Monitoring** opens a create form (name, NL-or-Keywords, prompt, service,
+  timeframe, interval 10 min–12 h, Telegram toggle).
+- Each monitor card: status (🟢/⏸), interval, live next-refresh countdown, 🔔 new
+  count, 📡 TG state, plus **Pause / Resume / Edit / Delete / View feed** buttons.
+- **View feed** loads the latest new tweets into the normal search feed (🆕 badge).
+- **Telegram settings**: add/remove recipients (chat ids) from the UI; only the
+  bot TOKEN lives in the environment (`TG_BOT_TOKEN`).
+
+**Engine (`app.py::_monitor_engine`):** a `run_every=5` fragment rendered on EVERY
+page spawns a refresh thread for each due monitor (active, not paused, not already
+in flight) and drains finished/stale entries. It skips itself while a manual search
+is running (live-panel owns that window). Monitor refreshes reuse `_run_search_worker`
+with `skip_tweet_ids=seen_ids` (score only new) + `save=False` (never touch history).
+
+**Persistence (`core/monitor_manager.py` + SQLite):** monitors + recipients survive
+app restarts. Refresh threads write straight to the DB (no session_state from
+threads); the UI re-reads on every render. `apply_refresh_results` dedups against
+`seen_ids` so an overlapping refresh never double-counts, advances `next_run`,
+stamps `last_refresh` and keeps the latest 20 new tweets for "View feed".
+
+**Telegram (`core/telegram_bot.py`):** per-tweet instant push (owner chose this over
+a digest) — `sendMessage` with an HTML card (author, score, truncated content,
+X link). Delivery is best-effort: failures are logged, never crash the refresh.
+
+**Tests:** `tests/test_monitor_mode.py` (15 tests) covers lifecycle, due-detection,
+refresh bookkeeping, aggregate cost, TG formatting/send, and the process_query
+cost guards. Full suite 136 passing.

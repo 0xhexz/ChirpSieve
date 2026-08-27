@@ -25,12 +25,13 @@ and annotated with a 💡 AI Note explaining *why* each one is a lead.
 6. **Ranked feed** — leads are shown as cards with a score badge, a 💡 AI Note,
    the **absolute timestamp** (full time on hover), and a link to the tweet.
    Filter by minimum score, sort, and export to CSV.
-7. **🛰️ Real-time monitoring** — after any search, click *"Monitor this search"*
-   to keep re-checking Twitter automatically. New matching posts appear at the
-   top of the feed with a 🆕 NEW badge — no manual re-search needed. Interval
-   (10 min – 12 h) is your choice, and each refresh only scores **new** tweets,
-   so it stays cheap. Pick a slower interval (60 min+) to fit the TwtAPI free
-   tier; the monitor bar shows a live monthly-call estimate.
+7. **🛰️ Auto Monitoring (own page)** — turn any search into a scheduled monitor
+   from the dedicated **Monitoring** page (sidebar): create, pause/resume, edit
+   and delete as many monitors as you want. Each monitor re-checks Twitter on
+   its own interval (10 min – 12 h), scores **only new** tweets, and pushes
+   them to **Telegram instantly** (optional, per-monitor toggle). Monitors
+   survive app restarts, keep running while you browse any page, and the page
+   shows a live aggregate TwtAPI-calls-per-month estimate.
 
 Every search runs **live** — stored results are never replayed automatically.
 Each completed search is saved permanently to SQLite (Search History in the
@@ -88,6 +89,7 @@ has all four keys:
 | `LLM_API_KEY` | ✅* | API key for your LLM provider | — |
 | `LLM_BASE_URL` | ✅ | OpenAI-compatible base URL | `https://api.openai.com/v1` |
 | `LLM_MODEL` | ✅ | Model name to use | `gpt-4o-mini` |
+| `TG_BOT_TOKEN` | ❌ | Telegram bot token for monitor push delivery (optional) | — |
 
 \* `LLM_API_KEY` may be any placeholder (e.g. `ollama`) when using a local
 Ollama server that doesn't require authentication.
@@ -98,6 +100,8 @@ Ollama server that doesn't require authentication.
 - **OpenAI** → https://platform.openai.com/api-keys
 - **Groq** → https://console.groq.com/keys
 - **OpenRouter** → https://openrouter.ai/keys
+- **Telegram Bot Token** → message **@BotFather** on Telegram → `/newbot`
+- **Telegram Chat ID** → message **@userinfobot** on Telegram
 
 ---
 
@@ -173,7 +177,7 @@ pytest tests/ -v
 ```
 
 All external services (TwtAPI HTTP and the LLM) are mocked — the suite makes no
-network calls and needs no real API keys. Currently **128 tests** (all pass).
+network calls and needs no real API keys. Currently **136 tests** (all pass).
 
 ---
 

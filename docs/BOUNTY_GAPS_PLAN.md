@@ -3,12 +3,14 @@
 **Date:** 2026-08-27 · **Scope:** close the 4 gaps identified in the bounty audit
 so ChirpSieve satisfies every requirement in the task description.
 
-> **Status: ✅ ALL 4 GAPS CLOSED** (Gap 1 = monitor mode, Gap 2 = keyword mode,
-> Gap 3 = absolute timestamp, Gap 4 = Docker/hosting). Implementation details
-> below are the plan as written; the shipped design for Gap 1 lives in
-> `docs/DEEP_RESEARCH_MONITOR_MODE.md` (differences: default interval 30 min,
-> intervals up to 12 h, `new_ids` set instead of a model flag, monitor stops on
-> manual search / New Search / Load).
+> **Status: ✅ ALL 4 GAPS CLOSED** (Gap 1 = multi-monitor page + Telegram push,
+> Gap 2 = keyword mode, Gap 3 = absolute timestamp, Gap 4 = Docker/hosting).
+> Implementation details below are the plan as written; the SHIPPED design for
+> Gap 1 is a superset requested by the owner — a dedicated **Monitoring page**
+> (create / pause / resume / edit / delete, DB-persisted, aggregate cost
+> estimate) plus per-tweet **Telegram push** — see
+> `docs/DEEP_RESEARCH_MONITOR_MODE.md` §9 and `core/monitor_manager.py`,
+> `core/telegram_bot.py`, `ui/monitor_page.py`.
 
 Requirement audit: `docs/BOUNTY_AUDIT.md` (or chat summary). Plan is grounded
 in the actual code — every file/line referenced below was read.
