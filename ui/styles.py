@@ -51,21 +51,39 @@ _THEMES = {
 
 _CSS_TEMPLATE = Template("""
 <style>
-    /* REMOVE Streamlit's system header entirely (hamburger + ⋮ app menu +
-       Deploy bar) — the sidebar stays open at its ideal size (300px) and
-       its native collapse button is hidden too so a user can never get
-       stuck with no header hamburger to re-open it. */
-    header[data-testid="stHeader"] { display: none !important; }
-    section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] {
-        display: none !important;
+    /* Restore Streamlit's system header — it carries the sidebar toggle
+       (hamburger) + app menu, which the user needs to open/close the
+       sidebar (Starred, Search History/archive, Stats, Monitoring).
+       Style it to match the theme instead of the native dark bar. */
+    header[data-testid="stHeader"] {
+        background: $SURFACE !important;
+        border-bottom: 1px solid $BORDER !important;
+        box-shadow: none !important;
+    }
+    header[data-testid="stHeader"] button,
+    header[data-testid="stHeader"] [data-testid="stSidebarCollapseButton"],
+    header[data-testid="stHeader"] [data-testid="stMainMenuButton"] {
+        background: transparent !important;
+        border: none !important;
+        color: $TEXT !important;
+    }
+    header[data-testid="stHeader"] svg,
+    header[data-testid="stHeader"] [data-testid="stSidebarCollapseButton"] svg,
+    header[data-testid="stHeader"] [data-testid="stMainMenuButton"] svg {
+        fill: $TEXT !important;
+    }
+    header[data-testid="stHeader"] button:hover,
+    header[data-testid="stHeader"] [data-testid="stSidebarCollapseButton"]:hover,
+    header[data-testid="stHeader"] [data-testid="stMainMenuButton"]:hover {
+        background: $CARD !important;
     }
 
-    /* Theme toggle floats at the top-right of the app canvas (no header to
-       anchor to). st-key-light_mode is the stable Streamlit widget hook. */
+    /* Theme toggle floats on the system header bar (top-right pill, left of
+       the Deploy/app-menu buttons). st-key-light_mode is the stable hook. */
     .st-key-light_mode {
         position: fixed !important;
         top: 0.9rem !important;
-        right: 1rem !important;
+        right: 7.5rem !important;
         z-index: 1000000 !important;
         width: auto !important;
         height: auto !important;
