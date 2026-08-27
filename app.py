@@ -326,7 +326,13 @@ def render_search_page() -> None:
     if results is None:
         return
     if results:
-        render_results_feed(results)
+        # Versioned container key: Load/New-Search bumps feed_version, so
+        # Streamlit treats the feed as a brand-new element and the browser
+        # fully removes the previous feed's DOM (fixes stale cards on
+        # sequential Loads / New Search not clearing the old feed).
+        feed_key = f"feed_v{st.session_state.get('feed_version', 0)}"
+        with st.container(key=feed_key):
+            render_results_feed(results)
     elif not st.session_state.get("last_search_failed"):
         st.info(
             "No relevant tweets found in this window. Try a wider timeframe "

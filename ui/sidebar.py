@@ -59,6 +59,12 @@ def render_sidebar() -> None:
                 st.session_state["user_prompt"] = ""
                 st.session_state["service_description"] = ""
                 st.session_state["view"] = "search"
+                # Bump the feed container key + explicit rerun so the old
+                # archive's cards are fully removed from the browser DOM.
+                st.session_state["feed_version"] = (
+                    st.session_state.get("feed_version", 0) + 1
+                )
+                st.rerun(scope="app")
 
         _history_fragment()
 
@@ -113,14 +119,12 @@ def _history_fragment() -> None:
         cache_manager.delete_search(qh)
         armed.pop(qh, None)
 
-    def _load(qh: str, query_text: str, service_description: str):
-        loaded = cache_manager.load_search(qh)
-        if loaded is not None:
-            st.session_state["loaded_from_archive"] = True
-            st.session_state["results"] = loaded
-            st.session_state["user_prompt"] = query_text
-            st.session_state["service_description"] = service_description
-            st.session_state["view"] = "search"
+    def _bump_feed():
+        # New key every Load/New-Search: the browser treats the feed container
+        # as a brand-new element and fully removes the previous feed's DOM.
+        st.session_state["feed_version"] = (
+            st.session_state.get("feed_version", 0) + 1
+        )
 
     for s in shown:
         title = (s["query_text"] or "untitled")[:40]
@@ -153,17 +157,30 @@ def _history_fragment() -> None:
                 )
             else:
                 b_load, b_del = st.columns(2)
-                b_load.button(
-                    "Load",
-                    key=f"load_{qh}",
-                    use_container_width=True,
-                    on_click=_load,
-                    args=(qh, s["query_text"], svc),
-                )
-                b_del.button(
-                    "Delete",
-                    key=f"del_{qh}",
-                    use_container_width=True,
-                    on_click=_arm,
-                    args=(qh,),
-                )
+                # DIRECT-IF + explicit app rerun (NOT on_click): the callback
+                # form relies on Streamlit's automatic rerun, which in the real
+                # browser can leave the OLD feed's DOM behind — producing mixed
+                # cards from two searches (or no cards) on sequential Loads.
+                # Setting state here and calling st.rerun(scope="app") forces a
+                # clean full rerun with the new feed (git: 50dc7dd regression).
+                with b_load:
+                    if b_load.button(
+                        "Load", key=f"load_{qh}", use_container_width=True
+                    ):
+                        loaded = cache_manager.load_search(qh)
+                        if loaded is not None:
+                            st.session_state["loaded_from_archive"] = True
+                            st.session_state["results"] = loaded
+                            st.session_state["user_prompt"] = s["query_text"]
+                            st.session_state["service_description"] = svc
+                            st.session_state["view"] = "search"
+                            _bump_feed()
+                            st.rerun(scope="app")
+                with b_del:
+                    b_del.button(
+                        "Delete",
+                        key=f"del_{qh}",
+                        use_container_width=True,
+                        on_click=_arm,
+                        args=(qh,),
+                    )
