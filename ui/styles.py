@@ -213,6 +213,14 @@ _CSS_TEMPLATE = Template("""
     div[data-testid="stStatusWidget"] [data-testid^="stBaseButton-"]:hover {
         background: $CARD !important;
     }
+    /* Status widget's expanded body — Streamlit paints an inner
+       emotion-styled div (class like st-emotion-cache-*) with the native
+       dark base-theme background, so it goes black when expanded in light
+       mode. Wildcard keeps this robust across Streamlit rebuilds. */
+    div[data-testid="stStatusWidget"] div[class*="st-emotion-cache"] {
+        background: $SURFACE !important;
+        color: $TEXT !important;
+    }
     div[data-testid="stStatusWidget"] code,
     details code, pre code { background: $NOTE_BG !important; color: $TEXT !important; }
     div[data-testid="stAlert"] { background: $SURFACE !important; color: $TEXT !important; }
