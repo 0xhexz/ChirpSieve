@@ -22,9 +22,11 @@ import streamlit as st
 from core import cache_manager, monitor_manager, telegram_bot
 from core.monitor_manager import monthly_calls
 
-# Display labels → seconds. 10 min is aggressive; 30 min default; ≥60 min fit
-# the TwtAPI free tier (≈300 calls/mo) when a single monitor runs alone.
+# Display labels → seconds. 5 min is the most aggressive option; 30 min is
+# default; 24 hours is the longest. The free tier (≈300 calls/mo) fits when
+# a single monitor runs at ≥60 min.
 INTERVAL_OPTIONS = {
+    "5 min": 300,
     "10 min": 600,
     "15 min": 900,
     "30 min": 1800,
@@ -32,18 +34,19 @@ INTERVAL_OPTIONS = {
     "3 hours": 10800,
     "6 hours": 21600,
     "12 hours": 43200,
+    "24 hours": 86400,
 }
 DEFAULT_INTERVAL = "30 min"
 
 _TIMEFRAME_OPTIONS = [
-    "🔥 Past 7 Days (Recommended)",
-    "⚡ Past 24 Hours",
+    "⚡ Past 24 Hours (Recommended for monitoring)",
+    "🔥 Past 7 Days",
     "📅 Past 30 Days",
     "⚙️ Custom Date Range...",
 ]
 _TIMEFRAME_MAP = {
-    "🔥 Past 7 Days (Recommended)": "7d",
-    "⚡ Past 24 Hours": "24h",
+    "⚡ Past 24 Hours (Recommended for monitoring)": "24h",
+    "🔥 Past 7 Days": "7d",
     "📅 Past 30 Days": "30d",
     "⚙️ Custom Date Range...": "custom",
 }
@@ -127,6 +130,7 @@ def _render_monitor_card(m: dict) -> None:
     last = m.get("last_refresh")
     last_s = (last or "")[:16].replace("T", " ") or "never"
     inp = m.get("inputs") or {}
+    mode_badge = "🔤 Keywords" if inp.get("keyword_mode") else "✨ NL"
     prompt_preview = (inp.get("prompt") or "")[:44]
 
     with st.container(border=True):
@@ -135,7 +139,7 @@ def _render_monitor_card(m: dict) -> None:
             f"next in {remain} · 🔔 {m.get('new_count', 0)} new · {tg}"
         )
         st.caption(
-            f"Last refresh: {last_s} · searching: `{prompt_preview}`"
+            f"Last refresh: {last_s} · [{mode_badge}] `{prompt_preview}`"
             + ("…" if len(prompt_preview) == 44 else "")
         )
 
@@ -191,20 +195,27 @@ def _render_monitor_form(form: dict) -> None:
     title = "✏️ Edit Monitor" if editing else "➕ New Monitoring"
     st.markdown(f"#### {title}")
 
+    # Search-mode radio lives OUTSIDE the form (like the home search page).
+    # Inside a st.form, Streamlit batches widget state — a radio change would
+    # not re-render the conditional fields (service box vs keyword box) until
+    # submit, which made the two modes look identical in the browser. With the
+    # radio in the page body, clicking it reruns the script and the form fields
+    # switch instantly. Form widgets keep their values via their keys.
+    kw_mode = bool(p.get("keyword_mode"))
+    mode = st.radio(
+        "Search mode",
+        ["✨ Natural language", "🔍 Keywords"],
+        index=1 if kw_mode else 0,
+        key=f"monf_{form_id}_mode",
+        horizontal=True,
+    )
+
     with st.form(key=f"monitor_form_{form_id}"):
         name = st.text_input(
             "Monitor name",
             value=existing.get("name") if existing else (prefill.get("name") or ""),
             key=f"monf_{form_id}_name",
             placeholder="e.g. Video editor leads",
-        )
-        kw_mode = bool(p.get("keyword_mode"))
-        mode = st.radio(
-            "Search mode",
-            ["✨ Natural language", "🔍 Keywords"],
-            index=1 if kw_mode else 0,
-            key=f"monf_{form_id}_mode",
-            horizontal=True,
         )
         prompt = st.text_input(
             "Search" if mode == "✨ Natural language" else "Keywords (comma-separated)",
