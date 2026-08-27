@@ -341,8 +341,41 @@ def _run_monitor_refresh(monitor: dict) -> None:
 
 
 
+def _render_feed_only_view(info: dict) -> None:
+    """Show only a monitor's results feed — no search form.
+
+    Triggered by a monitor card's "View feed". The search inputs belong to the
+    monitor's Edit form on the Monitoring page, so showing the home form here
+    would be confusing. A caption identifies the monitor; "Back" returns.
+    """
+    st.caption(
+        f"Feed from monitor **{info.get('monitor', '')}** · "
+        f"{info.get('mode', '')} · timeframe {info.get('timeframe', '7d')}"
+    )
+    if st.button("← Back to Monitoring", key="back_from_feed"):
+        st.session_state.pop("viewing_feed", None)
+        st.session_state["view"] = "monitoring"
+        st.rerun(scope="app")
+    st.divider()
+    results = st.session_state.get("results")
+    if not results:
+        st.info("This monitor hasn't collected any new tweets yet.")
+        return
+    saved_ids = {t.tweet_id for t in get_saved_leads()}
+    feed_key = f"feed_v{st.session_state.get('feed_version', 0)}"
+    with st.container(key=feed_key):
+        render_results_feed(results, new_ids=st.session_state.get("new_ids"))
+
+
 def render_search_page() -> None:
     """Search form + staged pipeline + results feed (the home page)."""
+    # Feed-only mode: arrived via a monitor card's "View feed" — show just the
+    # results, no search form (the inputs live in the monitor's Edit form).
+    viewing_feed = st.session_state.get("viewing_feed")
+    if viewing_feed:
+        _render_feed_only_view(viewing_feed)
+        return
+
     # Apply any pending keyword fill from the niche chips BEFORE the widget
     # renders (Streamlit forbids modifying a widget key after it is created).
     _fill = st.session_state.pop("kw_fill", "")

@@ -59,14 +59,15 @@ def render_sidebar() -> None:
 
         st.divider()
 
-        # Exit affordance: only after an archived session was loaded.
-        # Placed ABOVE the history list so it is the first thing a user sees
-        # after Load — resets the feed back to a fresh search form.
-        if st.session_state.get("loaded_from_archive"):
+        # Exit affordance: only after an archived session was loaded or a
+        # monitor feed is being viewed. Placed ABOVE the history list so it is
+        # the first thing a user sees after Load — resets the feed back to a
+        # fresh search form.
+        if st.session_state.get("loaded_from_archive") or st.session_state.get("viewing_feed"):
             if st.button("New Search", type="primary", use_container_width=True):
                 for k in ("results", "last_search_failed",
                           "last_error_msg", "last_info_msg",
-                          "loaded_from_archive"):
+                          "loaded_from_archive", "viewing_feed"):
                     st.session_state.pop(k, None)
                 st.session_state["user_prompt"] = ""
                 st.session_state["service_description"] = ""

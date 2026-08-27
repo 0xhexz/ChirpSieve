@@ -172,6 +172,11 @@ def _render_monitor_card(m: dict) -> None:
             st.session_state["feed_version"] = (
                 st.session_state.get("feed_version", 0) + 1
             )
+            st.session_state["viewing_feed"] = {
+                "monitor": m.get("name", "Untitled"),
+                "mode": "🔤 Keywords" if inp.get("keyword_mode") else "✨ NL",
+                "timeframe": inp.get("timeframe") or "7d",
+            }
             st.session_state["view"] = "search"
             st.rerun(scope="app")
 
