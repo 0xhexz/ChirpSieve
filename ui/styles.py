@@ -199,6 +199,16 @@ _CSS_TEMPLATE = Template("""
     details[data-testid="stExpander"] *, div[data-testid="stExpanderDetails"] * {
         color: $TEXT !important;
     }
+    /* Status widget's expand/collapse header button — native base theme paints
+       it dark, so in light mode the title bar goes black once expanded. */
+    div[data-testid="stStatusWidget"] button,
+    div[data-testid="stStatusWidget"] [role="button"],
+    div[data-testid="stStatusWidget"] summary,
+    details[data-testid="stExpander"] summary {
+        background: $SURFACE !important;
+        color: $TEXT !important;
+        border: none !important;
+    }
     div[data-testid="stStatusWidget"] code,
     details code, pre code { background: $NOTE_BG !important; color: $TEXT !important; }
     div[data-testid="stAlert"] { background: $SURFACE !important; color: $TEXT !important; }
