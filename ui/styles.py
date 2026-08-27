@@ -55,7 +55,73 @@ _CSS_TEMPLATE = Template("""
        toggle (hamburger) + app menu, which the user needs to open the
        sidebar (Starred, Search History/archive, Stats, Monitoring).
        Hiding it (display:none) made the sidebar impossible to open.
-       We only tame the excess top padding our own header adds. */
+       Style it to match the theme instead of the native dark bar. */
+    header[data-testid="stHeader"] {
+        background: $SURFACE !important;
+        border-bottom: 1px solid $BORDER !important;
+        box-shadow: none !important;
+    }
+    header[data-testid="stHeader"] button,
+    header[data-testid="stHeader"] [data-testid="stSidebarCollapseButton"],
+    header[data-testid="stHeader"] [data-testid="stMainMenuButton"] {
+        background: transparent !important;
+        border: none !important;
+        color: $TEXT !important;
+    }
+    header[data-testid="stHeader"] svg,
+    header[data-testid="stHeader"] [data-testid="stSidebarCollapseButton"] svg,
+    header[data-testid="stHeader"] [data-testid="stMainMenuButton"] svg {
+        fill: $TEXT !important;
+    }
+    header[data-testid="stHeader"] button:hover,
+    header[data-testid="stHeader"] [data-testid="stSidebarCollapseButton"]:hover,
+    header[data-testid="stHeader"] [data-testid="stMainMenuButton"]:hover {
+        background: $CARD !important;
+    }
+
+    /* Theme toggle floats on the system header bar (top-right pill).
+       The checkbox lives in a chain of wrapper divs (stWidget > stCheckbox
+       > label[data-baseweb="checkbox"]). We fix the OUTER wrapper so nothing
+       is left in the document flow (no stray gap below the caption), and
+       style the label as a compact pill. `:has` keeps this scoped to the
+       single theme toggle — no other widget is affected. */
+    div[data-testid="stWidget"]:has(label[data-baseweb="checkbox"]),
+    div[data-testid="stCheckbox"]:has(label[data-baseweb="checkbox"]) {
+        position: fixed !important;
+        top: 0.1rem !important;
+        right: 0.8rem !important;
+        z-index: 1000 !important;
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+    div[data-testid="stCheckbox"]:has(label[data-baseweb="checkbox"])
+        label[data-baseweb="checkbox"] {
+        background: $SURFACE !important;
+        border: 1px solid $BORDER !important;
+        border-radius: 999px !important;
+        padding: 0.05rem 0.6rem !important;
+        box-shadow: 0 2px 6px rgba(0,0,0,.08);
+        gap: 0.35rem !important;
+        margin: 0 !important;
+    }
+    div[data-testid="stCheckbox"]:has(label[data-baseweb="checkbox"])
+        label[data-baseweb="checkbox"]:hover {
+        border-color: $ACCENT !important;
+    }
+    /* Compact label text so the pill reads cleanly on the header */
+    div[data-testid="stCheckbox"]:has(label[data-baseweb="checkbox"])
+        label[data-baseweb="checkbox"] span,
+    div[data-testid="stCheckbox"]:has(label[data-baseweb="checkbox"])
+        label[data-baseweb="checkbox"] p {
+        color: $TEXT !important;
+        font-size: 0.78rem !important;
+        font-weight: 600 !important;
+    }
     .block-container { padding-top: 1.2rem !important; }
 
     /* ================= App canvas ================= */

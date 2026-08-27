@@ -50,14 +50,11 @@ def main() -> None:
 
     st.session_state.setdefault("session_id", uuid.uuid4().hex)
 
-    # Header: brand left, theme toggle right (CSS reads it on this same run).
-    head_l, head_r = st.columns([5, 1])
-    with head_l:
-        st.title("🎯 ChirpSieve")
-        st.caption("Find people actively asking to buy your service.")
-    with head_r:
-        st.write("")  # align the toggle with the title line
-        st.toggle("Light mode", key="light_mode", value=True)
+    # Header: brand left; the theme toggle floats on the system header bar
+    # (positioned via CSS in ui/styles.py, top-right of stHeader).
+    st.title("🎯 ChirpSieve")
+    st.caption("Find people actively asking to buy your service.")
+    st.toggle("Light mode", key="light_mode", value=True)
 
     inject_css()
 
