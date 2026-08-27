@@ -85,7 +85,7 @@ _CSS_TEMPLATE = Template("""
        Fixed position removes it from the document flow, so no gap. */
     .st-key-light_mode {
         position: fixed !important;
-        top: 0.1rem !important;
+        top: 1rem !important;         /* vertically centered with the hamburger row */
         right: 7.5rem !important;   /* left of Streamlit's Deploy/app-menu buttons */
         z-index: 1000000 !important; /* above stToolbar (z 999990) so it is clickable */
         width: auto !important;
@@ -120,19 +120,23 @@ _CSS_TEMPLATE = Template("""
     }
     /* Switch track — the div that is NOT the hidden input span and NOT
        the stWidgetLabel. Forced colors so the knob is never white-on-white
-       in light mode. Checked = light mode active (track accent, knob white). */
+       in light mode. Checked = light mode active (track accent, knob white).
+       Unchecked track uses $MUTED (not $BORDER) so it reads on dark mode. */
     .st-key-light_mode label > div:not([data-testid="stWidgetLabel"]):not([style*="clip"]) {
-        background: $BORDER !important;
+        background: $MUTED !important;
         width: 2rem !important;
         height: 1.1rem !important;
         border-radius: 999px !important;
         position: relative !important;
         flex-shrink: 0 !important;
+        overflow: hidden !important; /* keep the knob inside the track */
     }
     .st-key-light_mode label:has(input:checked) > div:not([data-testid="stWidgetLabel"]):not([style*="clip"]) {
         background: $ACCENT !important;
     }
-    /* Switch knob — the child div inside the track */
+    /* Switch knob — the child div inside the track. transform: none cancels
+       Streamlit's native translateX (which otherwise doubles with our left
+       and pushes the knob over the label text). */
     .st-key-light_mode label > div:not([data-testid="stWidgetLabel"]):not([style*="clip"]) > div {
         background: $TEXT !important;
         width: 0.8rem !important;
@@ -141,6 +145,7 @@ _CSS_TEMPLATE = Template("""
         position: absolute !important;
         top: 0.15rem !important;
         left: 0.15rem !important;
+        transform: none !important;
         transition: left 0.15s ease !important;
     }
     .st-key-light_mode label:has(input:checked) > div:not([data-testid="stWidgetLabel"]):not([style*="clip"]) > div {
