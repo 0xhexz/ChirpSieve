@@ -58,17 +58,6 @@ def main() -> None:
     mode_label = "☀️ Light mode" if st.session_state["light_mode"] else "🌙 Dark mode"
     st.toggle(mode_label, key="light_mode", value=True)
 
-    # Sidebar starts CLOSED — it only opens/closes via the ☰ toggle below
-    # (no auto-expand; the CSS in ui/styles.py collapses it immediately).
-    st.session_state.setdefault("_sb_collapsed", True)
-
-    # Sidebar toggle (☰) — ONE button, like the old header hamburger:
-    # click opens the sidebar, click again closes it. Always visible
-    # (fixed position via CSS; jumps corner while collapsed).
-    if st.button("☰", key="sb_toggle_btn"):
-        st.session_state["_sb_collapsed"] = not st.session_state.get("_sb_collapsed", False)
-        st.rerun(scope="app")
-
     inject_css()
 
     render_sidebar()

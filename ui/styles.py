@@ -52,14 +52,10 @@ _THEMES = {
 _CSS_TEMPLATE = Template("""
 <style>
     /* REMOVE Streamlit's system header entirely (hamburger + ⋮ app menu +
-       Deploy bar) — owner wants zero Streamlit chrome anywhere. The sidebar
-       is forced open (initial_sidebar_state='expanded' in app.py) and the
-       sidebar's own collapse button is hidden below so a user can never get
-       stuck in a collapsed state with no header button to reopen it. */
+       Deploy bar) — owner wants zero Streamlit chrome. The sidebar's native
+       collapse button (bottom of panel) + drag-to-collapse are preserved so
+       the user can show/hide the panel without any server-roundtrip lag. */
     header[data-testid="stHeader"] { display: none !important; }
-    section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] {
-        display: none !important;
-    }
 
     /* Theme toggle floats at the top-right of the app canvas (no header to
        anchor to). st-key-light_mode is the stable Streamlit widget hook. */
@@ -133,42 +129,6 @@ _CSS_TEMPLATE = Template("""
         left: 1.05rem !important;
     }
     .block-container { padding-top: 1.2rem !important; }
-
-    /* Custom sidebar hamburger toggle (☰) — replaces the removed system
-       header hamburger. One click closes the sidebar, another opens it.
-       Sits over the sidebar's empty top-right corner (the native spot);
-       jumps to the top-left corner while collapsed (see _COLLAPSE_ON_CSS). */
-    .st-key-sb_toggle_btn {
-        height: 0 !important;
-        overflow: visible !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-    .st-key-sb_toggle_btn button {
-        position: fixed !important;
-        left: 252px !important;
-        top: 12px !important;
-        z-index: 1000001 !important;
-        width: 2.4rem !important;
-        height: 2.4rem !important;
-        min-height: 2.4rem !important;
-        border-radius: 8px !important;
-        padding: 0 !important;
-        background: transparent !important;
-        border: none !important;
-        color: $TEXT !important;
-        font-size: 1.2rem !important;
-        line-height: 1 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-    }
-    .st-key-sb_toggle_btn button:hover {
-        background: $CARD !important;
-    }
-    .st-key-sb_toggle_btn:focus-within button {
-        outline: 2px solid $ACCENT !important;
-    }
 
     /* ================= App canvas ================= */
     .stApp, [data-testid="stAppViewContainer"],
@@ -459,32 +419,9 @@ _CSS_TEMPLATE = Template("""
 </style>
 """)
 
-# Injected only while the sidebar is collapsed: shrink the sidebar to zero
-# (main expands to full width) and slide the ☰ toggle to the top-left corner.
-_COLLAPSE_ON_CSS = Template("""
-<style>
-    section[data-testid="stSidebar"] {
-        width: 0px !important;
-        min-width: 0px !important;
-        max-width: 0px !important;
-        flex: 0 0 0px !important;
-        visibility: hidden !important;
-        overflow: hidden !important;
-    }
-    [data-testid="stMain"] { width: 100% !important; }
-    .st-key-sb_toggle_btn button {
-        left: 12px !important;
-        background: $SURFACE !important;
-        border: 1px solid $BORDER !important;
-    }
-</style>
-""")
-
 
 def inject_css() -> None:
     """Inject theme-aware CSS. Mode comes from session (default: dark)."""
     mode = "light" if st.session_state.get("light_mode") else "dark"
     css = _CSS_TEMPLATE.safe_substitute(_THEMES[mode])
-    if st.session_state.get("_sb_collapsed"):
-        css += _COLLAPSE_ON_CSS.safe_substitute(_THEMES[mode])
     st.markdown(css, unsafe_allow_html=True)
