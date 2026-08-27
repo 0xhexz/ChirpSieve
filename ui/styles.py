@@ -199,18 +199,17 @@ _CSS_TEMPLATE = Template("""
     details[data-testid="stExpander"] *, div[data-testid="stExpanderDetails"] * {
         color: $TEXT !important;
     }
-    /* Status widget's expand/collapse header — Streamlit renders it as a
-       BaseButton with data-testid="stBaseButton-<kind>" (may be a div, not
-       a <button>), painted by the native dark base theme. In light mode the
-       title bar goes black once expanded. Wildcard covers every kind. */
-    div[data-testid="stStatusWidget"] [data-testid^="stBaseButton-"],
-    div[data-testid="stStatusWidget"] summary,
-    details[data-testid="stExpander"] summary {
+    /* Status widget (st.status) + expanders — title row is the <summary>
+       inside div[data-testid="stExpander"]. NOTE: the testid sits on the
+       outer DIV, NOT on the <details> element, so "details[data-testid=...]"
+       never matched. The native base theme paints this summary dark
+       (#121419), so in light mode the title goes black when expanded. */
+    div[data-testid="stExpander"] summary {
         background: $SURFACE !important;
         color: $TEXT !important;
         border: none !important;
     }
-    div[data-testid="stStatusWidget"] [data-testid^="stBaseButton-"]:hover {
+    div[data-testid="stExpander"] summary:hover {
         background: $CARD !important;
     }
     /* Status widget's expanded body — Streamlit paints an inner
