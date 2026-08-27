@@ -134,36 +134,41 @@ _CSS_TEMPLATE = Template("""
     }
     .block-container { padding-top: 1.2rem !important; }
 
-    /* Custom sidebar EXPAND button (▶) — rendered on every page, kept at
-       zero height in the flow (no gap) and hidden unless the sidebar is
-       collapsed (collapsed-state rules injected separately). */
-    .st-key-sb_expand_btn {
+    /* Custom sidebar hamburger toggle (☰) — replaces the removed system
+       header hamburger. One click closes the sidebar, another opens it.
+       Sits over the sidebar's empty top-right corner (the native spot);
+       jumps to the top-left corner while collapsed (see _COLLAPSE_ON_CSS). */
+    .st-key-sb_toggle_btn {
         height: 0 !important;
         overflow: visible !important;
         margin: 0 !important;
         padding: 0 !important;
-        visibility: hidden !important;
     }
-    .st-key-sb_expand_btn button {
-        width: 2.1rem !important;
-        height: 2.1rem !important;
-        min-height: 2.1rem !important;
-        border-radius: 999px !important;
+    .st-key-sb_toggle_btn button {
+        position: fixed !important;
+        left: 252px !important;
+        top: 12px !important;
+        z-index: 1000001 !important;
+        width: 2.4rem !important;
+        height: 2.4rem !important;
+        min-height: 2.4rem !important;
+        border-radius: 8px !important;
         padding: 0 !important;
-        background: $SURFACE !important;
-        border: 1px solid $BORDER !important;
+        background: transparent !important;
+        border: none !important;
         color: $TEXT !important;
-        font-size: 0.9rem !important;
-        box-shadow: 0 2px 8px rgba(0,0,0,.15);
+        font-size: 1.2rem !important;
+        line-height: 1 !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
     }
-    .st-key-sb_expand_btn button:hover {
-        border-color: $ACCENT !important;
-        color: $ACCENT !important;
+    .st-key-sb_toggle_btn button:hover {
+        background: $CARD !important;
     }
-    .st-key-sb_expand_btn p { display: none !important; }
+    .st-key-sb_toggle_btn:focus-within button {
+        outline: 2px solid $ACCENT !important;
+    }
 
     /* ================= App canvas ================= */
     .stApp, [data-testid="stAppViewContainer"],
@@ -455,7 +460,7 @@ _CSS_TEMPLATE = Template("""
 """)
 
 # Injected only while the sidebar is collapsed: shrink the sidebar to zero
-# (main expands to full width) and make the floating ▶ expand button visible.
+# (main expands to full width) and slide the ☰ toggle to the top-left corner.
 _COLLAPSE_ON_CSS = Template("""
 <style>
     section[data-testid="stSidebar"] {
@@ -467,13 +472,10 @@ _COLLAPSE_ON_CSS = Template("""
         overflow: hidden !important;
     }
     [data-testid="stMain"] { width: 100% !important; }
-    .st-key-sb_expand_btn { visibility: visible !important; }
-    .st-key-sb_expand_btn button {
-        position: fixed !important;
-        left: 0.6rem !important;
-        top: 50% !important;
-        transform: translateY(-50%) !important;
-        z-index: 1000001 !important;
+    .st-key-sb_toggle_btn button {
+        left: 12px !important;
+        background: $SURFACE !important;
+        border: 1px solid $BORDER !important;
     }
 </style>
 """)

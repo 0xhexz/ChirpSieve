@@ -58,10 +58,11 @@ def main() -> None:
     mode_label = "☀️ Light mode" if st.session_state["light_mode"] else "🌙 Dark mode"
     st.toggle(mode_label, key="light_mode", value=True)
 
-    # Expand-sidebar button — rendered on every page but only VISIBLE while
-    # the sidebar is collapsed (CSS in ui/styles.py hides it otherwise).
-    if st.button("▶", key="sb_expand_btn"):
-        st.session_state["_sb_collapsed"] = False
+    # Sidebar toggle (☰) — ONE button, like the old header hamburger:
+    # click closes the sidebar, click again opens it. Always visible
+    # (fixed position via CSS; jumps corner while collapsed).
+    if st.button("☰", key="sb_toggle_btn"):
+        st.session_state["_sb_collapsed"] = not st.session_state.get("_sb_collapsed", False)
         st.rerun(scope="app")
 
     inject_css()
