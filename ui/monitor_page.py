@@ -112,11 +112,38 @@ def render_monitor_cards() -> None:
         )
         return
 
+    # Inline delete confirmation (rendered above the card list).
+    confirm_mid = st.session_state.get("confirm_delete_mid")
+    if confirm_mid:
+        target = next((x for x in monitors if x["monitor_id"] == confirm_mid), None)
+        if target:
+            n_tweets = len(target.get("last_new_tweets") or [])
+            st.warning(
+                f"🗑️ Delete monitor **{target.get('name', 'Untitled')}**? This "
+                f"permanently removes it **and its {n_tweets} stored tweet(s)** "
+                "from the database. **Cannot be undone.**"
+            )
+            cc1, cc2, cc3 = st.columns([1, 1, 2])
+            if cc1.button("❌ Cancel", key=f"del_cancel_{confirm_mid}",
+                          use_container_width=True):
+                st.session_state.pop("confirm_delete_mid", None)
+                st.rerun(scope="app")
+            if cc2.button("🗑️ Yes, delete", type="primary",
+                          key=f"del_yes_{confirm_mid}",
+                          use_container_width=True):
+                st.session_state.pop("confirm_delete_mid", None)
+                if cache_manager.delete_monitor(confirm_mid):
+                    st.session_state.pop("monitor_form", None)
+                    st.rerun(scope="app")
+                else:
+                    st.error("Failed to delete the monitor.")
+            st.divider()
+
     for m in monitors:
         _render_monitor_card(m)
 
 
-# ------------------------------------------------------------------ monitor card
+# ------------------------------------------------------------------- monitor card
 
 
 def _render_monitor_card(m: dict) -> None:
@@ -138,8 +165,17 @@ def _render_monitor_card(m: dict) -> None:
             f"**{m.get('name', 'Untitled')}** · {status} · every {mins} min · "
             f"next in {remain} · 🔔 {m.get('new_count', 0)} new · {tg}"
         )
+        _rc = m.get("refresh_count", 0)
+        _lf = m.get("last_fetch_count", 0)
+        _dur = m.get("last_refresh_duration_s", 0.0)
+        stats = (
+            f"· ⚙️ refreshed {_rc}× · last fetched {_lf} tweets · "
+            f"{_dur:.1f}s"
+            if _rc
+            else ""
+        )
         st.caption(
-            f"Last refresh: {last_s} · [{mode_badge}] `{prompt_preview}`"
+            f"Last refresh: {last_s}{stats} · [{mode_badge}] `{prompt_preview}`"
             + ("…" if len(prompt_preview) == 44 else "")
         )
 
@@ -159,9 +195,8 @@ def _render_monitor_card(m: dict) -> None:
             }
             st.rerun(scope="app")
         if b3.button("🗑️ Delete", key=f"mon_del_{mid}", use_container_width=True):
-            if cache_manager.delete_monitor(mid):
-                st.session_state.pop("monitor_form", None)
-                st.rerun(scope="app")
+            st.session_state["confirm_delete_mid"] = mid
+            st.rerun(scope="app")
         has_feed = bool(m.get("last_new_tweets"))
         if b4.button("👀 View feed", key=f"mon_view_{mid}",
                      use_container_width=True, disabled=not has_feed):

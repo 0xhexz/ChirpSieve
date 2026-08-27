@@ -309,6 +309,7 @@ def _run_monitor_refresh(monitor: dict) -> None:
     then push the new leads to Telegram when enabled. Best-effort — a failure
     is logged and never crashes the scheduler."""
     mid = monitor["monitor_id"]
+    started = time.time()
     try:
         inp = monitor.get("inputs") or {}
         sq = (
@@ -327,13 +328,23 @@ def _run_monitor_refresh(monitor: dict) -> None:
             skip_tweet_ids=set(monitor.get("seen_ids") or []),
             save=False,
         )
+        duration_s = round(time.time() - started, 1)
         if new_tweets:
-            updated = monitor_manager.apply_refresh_results(mid, new_tweets)
+            updated = monitor_manager.apply_refresh_results(
+                mid, new_tweets, fetch_count=len(new_tweets), duration_s=duration_s
+            )
             if updated and updated.get("tg_enabled") and telegram_bot.is_configured():
-                chat_ids = [u["chat_id"] for u in cache_manager.get_tg_users()]
-                sent = telegram_bot.send_tweet_to_all(new_tweets, chat_ids)
-                if sent:
-                    logger.info(f"Monitor {mid}: pushed {sent} new lead(s) to Telegram")
+                # Telegram gets ONLY buyer-intent leads (seeking_help) — the
+                # user's explicit rule: everything else stays out of the chat.
+                buyers = [
+                    t for t in new_tweets
+                    if (t.intent_label or "").lower() == "seeking_help"
+                ]
+                if buyers:
+                    chat_ids = [u["chat_id"] for u in cache_manager.get_tg_users()]
+                    sent = telegram_bot.send_tweet_to_all(buyers, chat_ids)
+                    if sent:
+                        logger.info(f"Monitor {mid}: pushed {sent} buyer lead(s) to Telegram")
     except Exception as e:  # noqa: BLE001 — monitor refresh is best-effort
         logger.exception(f"Monitor refresh failed for {mid}: {e}")
     finally:

@@ -21,8 +21,9 @@ from core.data_models import NormalizedTweet
 logger = logging.getLogger(__name__)
 
 # Cap on how many of the latest NEW tweets we keep on the monitor record for
-# the "View feed" shortcut (JSON blob must stay small).
-MAX_STORED_TWEETS = 20
+# the "View feed" shortcut. Raised to 1000 so the full history is visible;
+# the user can delete the monitor to purge everything.
+MAX_STORED_TWEETS = 1000
 
 # TwtAPI free tier ≈ 300 calls/month (100/hr); used for the estimate banner.
 FREE_TIER_CALLS = 300
@@ -85,6 +86,12 @@ def create_monitor(
         "active": bool(active),
         "paused": False,
         "tg_enabled": bool(tg_enabled),
+        # Refresh statistics (transparency: how many TwtAPI calls ran, what
+        # they returned, how long they took).
+        "refresh_count": 0,
+        "last_fetch_count": 0,
+        "last_refresh_duration_s": 0.0,
+        "total_fetched": 0,
         "seen_ids": [],
         "new_count": 0,
         "last_new_tweets": [],  # latest NEW tweets, for "View feed"
@@ -159,7 +166,9 @@ def due_monitors(monitors: list[dict], now: float) -> list[dict]:
 
 
 def apply_refresh_results(monitor_id: str, new_tweets: list[NormalizedTweet],
-                          now: float | None = None) -> dict | None:
+                          now: float | None = None,
+                          fetch_count: int = 0,
+                          duration_s: float = 0.0) -> dict | None:
     """Fold one refresh's tweets into the monitor record.
 
     - Counts ONLY genuinely-new tweets (dedup against ``seen_ids`` — a refresh
@@ -168,6 +177,7 @@ def apply_refresh_results(monitor_id: str, new_tweets: list[NormalizedTweet],
     - Adds their ids to ``seen_ids`` (so the next run only scores newer posts).
     - Bumps ``new_count`` and stores the latest tweets for "View feed".
     - Advances ``next_run`` and stamps ``last_refresh``.
+    - Tracks refresh stats (count, fetched, duration).
 
     Returns the updated monitor (None if it was deleted mid-refresh).
     """
@@ -180,6 +190,10 @@ def apply_refresh_results(monitor_id: str, new_tweets: list[NormalizedTweet],
     seen.update(t.tweet_id for t in fresh)
     mon["seen_ids"] = sorted(seen)
     mon["new_count"] = mon.get("new_count", 0) + len(fresh)
+    mon["refresh_count"] = mon.get("refresh_count", 0) + 1
+    mon["last_fetch_count"] = fetch_count or len(new_tweets)
+    mon["last_refresh_duration_s"] = duration_s
+    mon["total_fetched"] = mon.get("total_fetched", 0) + (fetch_count or len(new_tweets))
     if fresh:
         stored = [tweets_to_json(t) for t in fresh][-MAX_STORED_TWEETS:]
         mon["last_new_tweets"] = (mon.get("last_new_tweets") or [])[-MAX_STORED_TWEETS:] + stored
