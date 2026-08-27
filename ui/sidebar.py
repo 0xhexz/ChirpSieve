@@ -80,6 +80,13 @@ def render_sidebar() -> None:
 
         _history_fragment()
 
+        st.divider()
+        # Custom collapse toggle (the system header — and its hamburger — is
+        # removed entirely, so this is the only way to hide the sidebar).
+        if st.button("◀ Hide sidebar", use_container_width=True, key="sb_collapse_btn"):
+            st.session_state["_sb_collapsed"] = True
+            st.rerun(scope="app")
+
 
 def _history_fragment() -> None:
     """Search History panel — plain function, NO fragment.
