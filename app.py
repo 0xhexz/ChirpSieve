@@ -207,10 +207,13 @@ def render_search_page() -> None:
         st.info(st.session_state["last_info_msg"])
 
     # Search button with live state: Find leads -> Searching… -> Re-run.
+    # Explicit key prevents widget-key reconciliation bugs in the browser
+    # that could create a ghost button at the bottom of the feed.
     running = st.session_state.get("running_search", False)
     has_prev = bool(st.session_state.get("results"))
     clicked = st.button(
         "Searching…" if running else ("Re-run search" if has_prev else "Find leads"),
+        key="main_search_btn",
         type="primary",
         use_container_width=True,
         disabled=running,
