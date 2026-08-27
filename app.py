@@ -338,8 +338,15 @@ def _render_monitor_section(
         _monitor_bar()
         return
 
-    # Monitor inactive — offer to start it once a feed exists.
+    # Monitor inactive — always visible so the feature is discoverable.
+    # Without results there is nothing to monitor yet: show a one-line hint
+    # instead of the full controls (Gap 1 — the section must be findable
+    # even before the first search).
     if not st.session_state.get("results"):
+        st.caption(
+            "🛰️ **Monitoring:** after a search completes, you can watch this "
+            "query here to auto-catch new matching posts (🆕 NEW badge)."
+        )
         return
 
     col_a, col_b = st.columns([2.6, 1.0])
