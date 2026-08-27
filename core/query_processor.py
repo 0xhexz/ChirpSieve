@@ -335,6 +335,8 @@ def process_query(
     progress=None,
     cancel_check=None,
     structured_query: StructuredQuery | None = None,
+    skip_tweet_ids: set[str] | None = None,
+    save: bool = True,
 ) -> list[NormalizedTweet]:
     """Run the full search pipeline for a user prompt with timeframe filtering.
 
@@ -342,6 +344,12 @@ def process_query(
     are never replayed automatically. Each completed search is persisted to
     the permanent Search History, where it can be browsed, reloaded or deleted
     from the sidebar (docs/PROJECT_DECISIONS.md 2026-08-25).
+
+    Monitor mode (docs/DEEP_RESEARCH_MONITOR_MODE.md) uses two extra knobs:
+    ``skip_tweet_ids`` makes a refresh classify ONLY tweets not seen before
+    (the essential LLM-cost guard — otherwise every refresh re-scores the full
+    window), and ``save=False`` stops the refresh from overwriting the history
+    row that the initial search wrote.
 
     Args:
         user_prompt: The user's natural-language search description.
@@ -357,6 +365,13 @@ def process_query(
                 {"stage": "fetch", "count": int}
                 {"stage": "score", "done": int, "total": int}
                 {"stage": "save"}
+        structured_query: Pre-built query (keyword mode) — skips the LLM
+            extraction step entirely.
+        skip_tweet_ids: Tweet ids already classified; they are dropped right
+            after the fetch so only genuinely NEW tweets reach the LLM.
+        save: Persist this run to Search History (False for monitor refreshes —
+            the initial search already wrote the row; overwriting it with just
+            the increment would lose the previously found leads).
 
     Returns:
         A list of scored NormalizedTweet objects sorted by relevance.
@@ -424,6 +439,10 @@ def process_query(
 
     # 4. Fetch tweets from TwtAPI (auth/network failures raise SearchError).
     tweets = fetch_for_query(structured_query)
+    # Monitor refresh: drop tweets already classified so the LLM only scores
+    # genuinely NEW posts (the essential cost guard — docs/DEEP_RESEARCH_MONITOR_MODE.md).
+    if skip_tweet_ids:
+        tweets = [t for t in tweets if t.tweet_id not in skip_tweet_ids]
     if not tweets:
         logger.info("process_query: no tweets returned from TwtAPI.")
         return []
@@ -440,13 +459,17 @@ def process_query(
     )
 
     # 6. Persist the scored results permanently (until the user deletes them).
-    emit({"stage": "save"})
-    save_results(
-        user_prompt.strip(),
-        scored,
-        service_description=service_description.strip(),
-        session_id=session_id,
-    )
+    #    Monitor refreshes pass save=False: the initial search already wrote the
+    #    history row, and overwriting it with only the increment would lose the
+    #    previously found leads.
+    if save:
+        emit({"stage": "save"})
+        save_results(
+            user_prompt.strip(),
+            scored,
+            service_description=service_description.strip(),
+            session_id=session_id,
+        )
 
     # 7. Return the sorted results.
     return scored

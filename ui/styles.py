@@ -277,6 +277,7 @@ _CSS_TEMPLATE = Template("""
     }
     .chip-buyer { background: $BUYER_BG; color: $BUYER_FG; border: 1px solid $BUYER_FG; }
     .chip-chat  { background: $CHAT_BG;  color: $CHAT_FG;  border: 1px solid $CHAT_FG; }
+    .chip-new   { background: $ACCENT;   color: #ffffff;   border: 1px solid $ACCENT; }
 
     .chirp-author { font-weight: 600; color: $TEXT; margin: 10px 0 2px 0; }
     .chirp-handle { color: $MUTED; font-weight: 400; }

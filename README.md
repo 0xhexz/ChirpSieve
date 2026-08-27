@@ -25,6 +25,12 @@ and annotated with a 💡 AI Note explaining *why* each one is a lead.
 6. **Ranked feed** — leads are shown as cards with a score badge, a 💡 AI Note,
    the **absolute timestamp** (full time on hover), and a link to the tweet.
    Filter by minimum score, sort, and export to CSV.
+7. **🛰️ Real-time monitoring** — after any search, click *"Monitor this search"*
+   to keep re-checking Twitter automatically. New matching posts appear at the
+   top of the feed with a 🆕 NEW badge — no manual re-search needed. Interval
+   (10 min – 12 h) is your choice, and each refresh only scores **new** tweets,
+   so it stays cheap. Pick a slower interval (60 min+) to fit the TwtAPI free
+   tier; the monitor bar shows a live monthly-call estimate.
 
 Every search runs **live** — stored results are never replayed automatically.
 Each completed search is saved permanently to SQLite (Search History in the

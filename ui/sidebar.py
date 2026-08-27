@@ -56,6 +56,11 @@ def render_sidebar() -> None:
                           "last_error_msg", "last_info_msg",
                           "loaded_from_archive"):
                     st.session_state.pop(k, None)
+                # New Search = fresh intent — stop any active monitor (Gap 1).
+                mon = st.session_state.get("monitor")
+                if mon:
+                    mon["active"] = False
+                    st.session_state["monitor"] = mon
                 st.session_state["user_prompt"] = ""
                 st.session_state["service_description"] = ""
                 st.session_state["view"] = "search"
@@ -174,6 +179,11 @@ def _history_fragment() -> None:
                             st.session_state["user_prompt"] = s["query_text"]
                             st.session_state["service_description"] = svc
                             st.session_state["view"] = "search"
+                            # Load = different search — stop any active monitor.
+                            mon = st.session_state.get("monitor")
+                            if mon:
+                                mon["active"] = False
+                                st.session_state["monitor"] = mon
                             _bump_feed()
                             st.rerun(scope="app")
                 with b_del:

@@ -9,6 +9,7 @@ the UI and core layers are joined together.
 import queue
 import time
 import threading
+from collections.abc import Callable
 
 import streamlit as st
 from dotenv import load_dotenv
@@ -93,11 +94,12 @@ def _event_lines(evt: dict) -> tuple[str, str]:
 
 
 def _run_search_worker(q, cancel_evt, prompt, service, tf, cs, ce, sid,
-                       structured_query=None):
+                       structured_query=None, skip_tweet_ids=None, save=True):
     """Pipeline thread: pushes ('evt'|'done'|'cancelled'|'error', payload).
 
     ``structured_query`` (optional) short-circuits the LLM planning step — used
-    by keyword search mode (Gap 2).
+    by keyword search mode (Gap 2). ``skip_tweet_ids`` + ``save`` are the
+    monitor-refresh knobs (only score new tweets; don't overwrite history).
     """
     def cb(evt):
         if cancel_evt.is_set():
@@ -111,6 +113,8 @@ def _run_search_worker(q, cancel_evt, prompt, service, tf, cs, ce, sid,
             session_id=sid, progress=cb,
             cancel_check=cancel_evt.is_set,
             structured_query=structured_query,
+            skip_tweet_ids=skip_tweet_ids,
+            save=save,
         )
         q.put(("done", res))
     except SearchCancelled:
@@ -119,6 +123,262 @@ def _run_search_worker(q, cancel_evt, prompt, service, tf, cs, ce, sid,
         q.put(("error", se))
     except Exception as e:  # noqa: BLE001
         q.put(("exception", e))
+
+
+def _merge_new_tweets(old: list, new: list) -> tuple[list, set[str]]:
+    """Merge monitor-refresh results into the existing feed.
+
+    New tweets are prepended (they are the most recent), de-duplicated by
+    tweet_id, then recency-sorted. Returns ``(merged, new_ids)`` where
+    ``new_ids`` marks the cards that get a 🆕 NEW chip.
+    """
+    seen: set[str] = set()
+    merged: list = []
+    for t in [*new, *old]:
+        if t.tweet_id not in seen:
+            seen.add(t.tweet_id)
+            merged.append(t)
+    merged.sort(key=lambda t: t.created_at, reverse=True)
+    return merged, {t.tweet_id for t in new}
+
+
+def _fmt_countdown(secs: float) -> str:
+    """'mm:ss' (or 'h:mm:ss' past an hour) countdown for the monitor bar."""
+    total = max(0, int(secs))
+    h, rem = divmod(total, 3600)
+    m, s = divmod(rem, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+def _start_search_worker(
+    q: queue.Queue,
+    cancel_evt: threading.Event,
+    prompt: str,
+    service: str,
+    tf: str,
+    cs,
+    ce,
+    sid: str,
+    keyword_sq=None,
+    skip_tweet_ids=None,
+    save: bool = True,
+    label: str = "Starting live search…",
+) -> None:
+    """Reset the live status and spawn the pipeline thread.
+
+    Shared by the manual search flow AND monitor refreshes — monitor passes
+    ``skip_tweet_ids`` (score only new) + ``save=False`` (don't touch history).
+    """
+    st.session_state["search_log"] = []
+    st.session_state["search_label"] = label
+    st.session_state["cancel_search"] = cancel_evt
+    threading.Thread(
+        target=_run_search_worker,
+        args=(q, cancel_evt, prompt, service, tf, cs, ce, sid),
+        kwargs={
+            "structured_query": keyword_sq,
+            "skip_tweet_ids": skip_tweet_ids,
+            "save": save,
+        },
+        daemon=True,
+    ).start()
+
+
+def _render_live_panel(q: queue.Queue, cancel_evt: threading.Event,
+                       is_refresh: bool = False) -> None:
+    """Live progress fragment (run_every=1) for a running search.
+
+    On terminal, a monitor refresh MERGES new tweets into the existing feed;
+    a manual search REPLACES the feed. Ends with a full app rerun.
+    """
+    @st.fragment(run_every=1)
+    def _live_panel():
+        log = st.session_state.setdefault("search_log", [])
+        terminal = None
+
+        while True:
+            try:
+                kind, payload = q.get_nowait()
+            except queue.Empty:
+                break
+            if kind == "evt":
+                label, line = _event_lines(payload)
+                st.session_state["search_label"] = label
+                if line:
+                    log.append(line)
+            else:
+                terminal = (kind, payload)
+                break
+
+        status = st.status(
+            st.session_state.get("search_label", "Working…"), expanded=True
+        )
+        for line in log:
+            status.write(line)
+
+        if st.button("Stop search"):
+            st.session_state["cancel_search"].set()
+            st.session_state["search_label"] = "Stopping…"
+
+        if terminal is None:
+            return  # keep polling next tick
+
+        kind, payload = terminal
+        st.session_state["running_search"] = False
+        st.session_state["last_error_msg"] = None
+        if kind == "done":
+            buyers = sum(
+                1 for t in payload
+                if not t.feed_excluded and t.intent_label == "seeking_help"
+            )
+            status.update(label=f"Done — {buyers} genuine buyers in feed",
+                          state="complete", expanded=False)
+            st.session_state["search_count"] = (
+                st.session_state.get("search_count", 0) + 1
+            )
+            st.session_state["last_source"] = "TwtAPI (Live)"
+            st.session_state["last_search_failed"] = False
+            st.session_state["last_info_msg"] = None
+            if is_refresh:
+                # Merge only NEW tweets into the existing feed (recency-sorted).
+                merged, new_ids = _merge_new_tweets(
+                    st.session_state.get("results") or [], payload
+                )
+                st.session_state["results"] = merged
+                st.session_state["new_ids"] = new_ids
+                mon = st.session_state.get("monitor") or {}
+                if mon.get("active"):
+                    mon["seen_ids"].update(t.tweet_id for t in payload)
+                    mon["new_count"] = mon.get("new_count", 0) + len(payload)
+                    mon["next_run"] = time.time() + mon.get("interval_s", 1800)
+                    st.session_state["monitor"] = mon
+            else:
+                st.session_state["results"] = payload
+                st.session_state["new_ids"] = set()
+        elif kind == "cancelled":
+            status.update(label="Stopped", state="error")
+            st.session_state["last_info_msg"] = "Search stopped — nothing was saved."
+        elif kind == "error":
+            se = payload
+            status.update(label="Search failed", state="error", expanded=False)
+            msg = se.message if se.stage == "extract" else f"Data source problem — {se.message}"
+            st.session_state["last_error_msg"] = msg
+            st.session_state["last_search_failed"] = True
+            st.session_state.setdefault("results", [])
+        else:
+            status.update(label="Unexpected error", state="error")
+            st.session_state["last_error_msg"] = (
+                f"{type(payload).__name__} — details in server log."
+            )
+            st.session_state["last_search_failed"] = True
+
+        time.sleep(0.6)          # let the final frame paint
+        st.rerun(scope="app")    # leave fragment; full page redraws
+
+    _live_panel()
+
+
+def _render_monitor_section(
+    user_prompt: str,
+    effective_service: str,
+    timeframe_val: str,
+    custom_start,
+    custom_end,
+    keyword_sq,
+) -> None:
+    """Monitor controls — runs when NO search is currently running.
+
+    Two faces:
+    1. Results exist + monitor inactive → a "🛰️ Monitor this search" start
+       control (interval picker + start button) that FREEZES the current
+       inputs so refreshes re-run the same search.
+    2. Monitor active → a live bar (run_every=5 fragment) with countdown,
+       monthly TwtAPI-call estimate and a Stop button. When the countdown hits
+       zero it flips ``monitor_refresh`` and reruns the app, which starts the
+       existing worker + live panel (skip_tweet_ids=seen, save=False).
+    """
+    mon = st.session_state.setdefault("monitor", {
+        "active": False, "interval_s": 1800, "next_run": 0.0,
+        "seen_ids": set(), "new_ids": set(), "new_count": 0, "inputs": None,
+    })
+
+    if mon["active"]:
+        @st.fragment(run_every=5)
+        def _monitor_bar():
+            now = time.time()
+            due = now >= mon["next_run"]
+            if due:
+                if st.session_state.get("running_search"):
+                    return  # refresh already in flight — wait
+                st.session_state["monitor_refresh"] = True
+                st.rerun(scope="app")
+                return
+
+            mins = max(1, mon["interval_s"] // 60)
+            calls = round(1440 * 30 / mins)  # TwtAPI calls/month estimate
+            c1, c2, c3 = st.columns([2.6, 1.1, 0.9])
+            with c1:
+                st.info(
+                    f"🛰️ **Monitoring** — every {mins} min · next refresh in "
+                    f"{_fmt_countdown(mon['next_run'] - now)} · 🔔 {mon['new_count']} new",
+                    icon="🔎",
+                )
+            with c2:
+                warn = " — free tier insufficient" if calls > 300 else ""
+                st.caption(f"≈ {calls:,} TwtAPI calls/mo{warn}")
+            with c3:
+                if st.button("Stop monitoring", key="stop_monitor",
+                             use_container_width=True):
+                    mon["active"] = False
+                    mon["new_count"] = 0
+                    mon["next_run"] = 0.0
+                    st.session_state["monitor"] = mon
+                    st.rerun(scope="app")
+
+        _monitor_bar()
+        return
+
+    # Monitor inactive — offer to start it once a feed exists.
+    if not st.session_state.get("results"):
+        return
+
+    col_a, col_b = st.columns([2.6, 1.0])
+    with col_a:
+        interval_label = st.selectbox(
+            "Monitor refresh interval",
+            ["10 min", "15 min", "30 min", "60 min",
+             "3 hours", "6 hours", "12 hours"],
+            index=2,
+            key="monitor_interval",
+            help=(
+                "How often to re-check Twitter for NEW matching posts. Shorter "
+                "intervals cost more TwtAPI calls (free tier ≈ 300/month)."
+            ),
+        )
+    with col_b:
+        st.write("")
+        if st.button("🛰️ Monitor this search",
+                     key="start_monitor", use_container_width=True):
+            _INTERVAL_SECS = {
+                "10 min": 600, "15 min": 900, "30 min": 1800, "60 min": 3600,
+                "3 hours": 10800, "6 hours": 21600, "12 hours": 43200,
+            }
+            mon["active"] = True
+            mon["interval_s"] = _INTERVAL_SECS[interval_label]
+            mon["next_run"] = time.time() + mon["interval_s"]
+            mon["seen_ids"] = {t.tweet_id for t in st.session_state["results"]}
+            mon["new_ids"] = set()
+            mon["new_count"] = 0
+            mon["inputs"] = {
+                "prompt": user_prompt,
+                "service": effective_service,
+                "timeframe": timeframe_val,
+                "custom_start": custom_start,
+                "custom_end": custom_end,
+                "keyword_sq": keyword_sq,
+            }
+            st.session_state["monitor"] = mon
+            st.rerun(scope="app")
 
 
 def render_search_page() -> None:
@@ -308,108 +568,63 @@ def render_search_page() -> None:
         st.session_state["running_search"] = True
         st.rerun()
 
+    # Values needed for both the manual search flow and the monitor section.
+    kw_sq = (
+        build_keyword_structured_query(user_prompt.strip())
+        if keyword_mode and user_prompt.strip()
+        else None
+    )
+    effective_service = service_description.strip() or user_prompt.strip()
+
     # Stale-flag guards (inputs vanished or invalid between phases).
-    if running and not user_prompt.strip():
+    # Skip for monitor refreshes — inputs are frozen, not the current form.
+    refresh = st.session_state.get("monitor_refresh", False)
+    if running and not refresh and not user_prompt.strip():
         st.warning("Enter a search prompt first.")
         st.session_state["running_search"] = False
-    elif running and not dates_ok:
+    elif running and not refresh and not dates_ok:
         st.session_state["running_search"] = False
 
-    if st.session_state.get("running_search") and user_prompt.strip() and dates_ok:
-        effective_service = service_description.strip() or user_prompt.strip()
+    # --- Search flow: monitor refresh OR manual search ---
+    refresh = st.session_state.pop("monitor_refresh", False)
+    mon = st.session_state.get("monitor") or {}
+
+    if refresh and mon.get("active") and mon.get("inputs"):
+        # Monitor refresh: use frozen inputs, skip seen tweets, don't save.
+        st.session_state["running_search"] = True
+        m = mon["inputs"]
         cancel_evt = threading.Event()
         q: queue.Queue = queue.Queue()
-        st.session_state["search_log"] = []
-        st.session_state["search_label"] = "Starting live search…"
-        st.session_state["cancel_search"] = cancel_evt
-        # Keyword mode: build the StructuredQuery up-front (no LLM call) and
-        # hand it to the worker, which passes it straight into process_query.
-        kw_sq = (
-            build_keyword_structured_query(user_prompt.strip())
-            if keyword_mode
-            else None
+        _start_search_worker(
+            q, cancel_evt, m["prompt"], m["service"], m["timeframe"],
+            m["custom_start"], m["custom_end"],
+            st.session_state["session_id"],
+            keyword_sq=m.get("keyword_sq"),
+            skip_tweet_ids=mon.get("seen_ids") or None,
+            save=False,
+            label="Refreshing monitor…",
         )
-        threading.Thread(
-            target=_run_search_worker,
-            args=(q, cancel_evt, user_prompt.strip(), effective_service,
-                  timeframe_val, custom_start, custom_end,
-                  st.session_state["session_id"]),
-            kwargs={"structured_query": kw_sq},
-            daemon=True,
-        ).start()
-
-        @st.fragment(run_every=1)
-        def _live_panel():
-            log = st.session_state.setdefault("search_log", [])
-            terminal = None
-
-            while True:
-                try:
-                    kind, payload = q.get_nowait()
-                except queue.Empty:
-                    break
-                if kind == "evt":
-                    label, line = _event_lines(payload)
-                    st.session_state["search_label"] = label
-                    if line:
-                        log.append(line)
-                else:
-                    terminal = (kind, payload)
-                    break
-
-            status = st.status(
-                st.session_state.get("search_label", "Working…"), expanded=True
-            )
-            for line in log:
-                status.write(line)
-
-            if st.button("Stop search"):
-                st.session_state["cancel_search"].set()
-                # Show the real in-progress state immediately instead of the
-                # stale "Scoring…" label while the worker unwinds (~1s).
-                st.session_state["search_label"] = "Stopping…"
-
-            if terminal is None:
-                return  # keep polling next tick
-
-            kind, payload = terminal
-            st.session_state["running_search"] = False
-            st.session_state["last_error_msg"] = None
-            if kind == "done":
-                buyers = sum(
-                    1 for t in payload
-                    if not t.feed_excluded and t.intent_label == "seeking_help"
-                )
-                status.update(label=f"Done — {buyers} genuine buyers in feed",
-                              state="complete", expanded=False)
-                st.session_state["search_count"] = (
-                    st.session_state.get("search_count", 0) + 1
-                )
-                st.session_state["last_source"] = "TwtAPI (Live)"
-                st.session_state["last_search_failed"] = False
-                st.session_state["last_info_msg"] = None
-                st.session_state["results"] = payload
-            elif kind == "cancelled":
-                status.update(label="Stopped", state="error")
-                st.session_state["last_info_msg"] = "Search stopped — nothing was saved."
-            elif kind == "error":
-                se = payload
-                status.update(label="Search failed", state="error", expanded=False)
-                msg = se.message if se.stage == "extract" else f"Data source problem — {se.message}"
-                st.session_state["last_error_msg"] = msg
-                st.session_state["last_search_failed"] = True
-                st.session_state.setdefault("results", [])
-            else:
-                status.update(label="Unexpected error", state="error")
-                st.session_state["last_error_msg"] = (
-                    f"{type(payload).__name__} — details in server log."
-                )
-                st.session_state["last_search_failed"] = True
-
-            time.sleep(0.6)          # let the final frame paint
-            st.rerun(scope="app")    # leave fragment; full page redraws
-
-        _live_panel()
+        _render_live_panel(q, cancel_evt, is_refresh=True)
+    elif st.session_state.get("running_search") and user_prompt.strip() and dates_ok:
+        # Manual search: if monitor is active, stop it (fresh intent).
+        if mon.get("active"):
+            mon["active"] = False
+            st.session_state["monitor"] = mon
+        cancel_evt = threading.Event()
+        q: queue.Queue = queue.Queue()
+        _start_search_worker(
+            q, cancel_evt, user_prompt.strip(), effective_service,
+            timeframe_val, custom_start, custom_end,
+            st.session_state["session_id"],
+            keyword_sq=kw_sq,
+        )
+        _render_live_panel(q, cancel_evt, is_refresh=False)
+    else:
+        # Monitor controls (start or active bar) — only when NOT searching.
+        _render_monitor_section(
+            user_prompt.strip(), effective_service,
+            timeframe_val, custom_start, custom_end, kw_sq,
+        )
 
     # Feed rendering (fresh searches AND history Loads land here).
     saved_ids = {t.tweet_id for t in get_saved_leads()}
@@ -423,7 +638,7 @@ def render_search_page() -> None:
         # sequential Loads / New Search not clearing the old feed).
         feed_key = f"feed_v{st.session_state.get('feed_version', 0)}"
         with st.container(key=feed_key):
-            render_results_feed(results)
+            render_results_feed(results, new_ids=st.session_state.get("new_ids"))
     elif not st.session_state.get("last_search_failed"):
         st.info(
             "No relevant tweets found in this window. Try a wider timeframe "

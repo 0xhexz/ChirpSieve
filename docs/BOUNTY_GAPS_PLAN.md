@@ -3,12 +3,19 @@
 **Date:** 2026-08-27 · **Scope:** close the 4 gaps identified in the bounty audit
 so ChirpSieve satisfies every requirement in the task description.
 
+> **Status: ✅ ALL 4 GAPS CLOSED** (Gap 1 = monitor mode, Gap 2 = keyword mode,
+> Gap 3 = absolute timestamp, Gap 4 = Docker/hosting). Implementation details
+> below are the plan as written; the shipped design for Gap 1 lives in
+> `docs/DEEP_RESEARCH_MONITOR_MODE.md` (differences: default interval 30 min,
+> intervals up to 12 h, `new_ids` set instead of a model flag, monitor stops on
+> manual search / New Search / Load).
+
 Requirement audit: `docs/BOUNTY_AUDIT.md` (or chat summary). Plan is grounded
 in the actual code — every file/line referenced below was read.
 
 ---
 
-## Gap 1 — Real-time monitoring (auto-refresh "Monitor" mode)
+## Gap 1 — Real-time monitoring (auto-refresh "Monitor" mode) ✅ DONE
 
 **Bounty requirement:** *"Monitor Twitter/X in real time for posts matching a given intent."*
 

@@ -56,12 +56,14 @@ _INTENT_CHIP = {
 }
 
 
-def render_tweet_card(tweet: NormalizedTweet, is_saved: bool = False) -> None:
+def render_tweet_card(tweet: NormalizedTweet, is_saved: bool = False,
+                      is_new: bool = False) -> None:
     """Render one tweet card.
 
     Shows the score badge, an intent chip (Buyer / Chat), author line,
     content, engagement/timestamp meta, the AI note, and an X link.
     The star bookmark button sits INSIDE the card frame, top-right.
+    ``is_new`` (monitor refresh) adds a 🆕 NEW chip next to the badge.
 
     Args:
         tweet: The scored tweet to render.
@@ -103,7 +105,8 @@ def render_tweet_card(tweet: NormalizedTweet, is_saved: bool = False) -> None:
 
     card_html = f"""
     <div class="chirp-card score-{tier}">
-        <span class="chirp-badge score-{tier}">{tweet.relevance_score}/100</span><span class="chirp-chip {chip_class}">{chip_label}</span>
+        <span class="chirp-badge score-{tier}">{tweet.relevance_score}/100</span>
+        {"<span class='chirp-chip chip-new'>🆕 NEW</span>" if is_new else ""}<span class="chirp-chip {chip_class}">{chip_label}</span>
         <div class="chirp-author">{author_name}
             <span class="chirp-handle">@{author_handle} · {followers_str} followers</span>
         </div>
@@ -205,8 +208,11 @@ def render_saved_view(saved: list[NormalizedTweet]) -> None:
         render_tweet_card(t, is_saved=True)
 
 
-def render_results_feed(tweets: list[NormalizedTweet]) -> None:
+def render_results_feed(tweets: list[NormalizedTweet], new_ids: set[str] | None = None) -> None:
     """Render the filter/export row and the scored tweet cards.
+
+    ``new_ids`` (monitor mode) marks cards that arrived in the latest refresh
+    with a 🆕 NEW chip — never persisted, purely a UI hint.
 
     NOTE: deliberately NOT a @st.fragment. The star toggle inside calls
     st.rerun() (scope="app") regardless, so the fragment provided no
@@ -214,6 +220,7 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
     the suspected cause of a ghost 'Find leads' button appearing below
     the feed after archive Load.
     """
+    new_ids = new_ids or set()
     saved_ids = {t.tweet_id for t in get_saved_leads()}
     # --- Filter & export row (ARCHITECTURE.md §4.5) ---
     col1, col2 = st.columns([3, 2])
@@ -269,7 +276,11 @@ def render_results_feed(tweets: list[NormalizedTweet]) -> None:
         st.info("No tweets match the current filter. Lower the minimum score.")
     else:
         for tweet in filtered:
-            render_tweet_card(tweet, is_saved=tweet.tweet_id in saved_ids)
+            render_tweet_card(
+                tweet,
+                is_saved=tweet.tweet_id in saved_ids,
+                is_new=tweet.tweet_id in new_ids,
+            )
 
     if hidden:
         with st.expander(
