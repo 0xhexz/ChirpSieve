@@ -92,6 +92,15 @@ def render_tweet_card(tweet: NormalizedTweet, is_saved: bool = False) -> None:
         else ""
     )
 
+    # Absolute timestamp — the bounty requires an explicit timestamp, and a
+    # relative "2h ago" alone is ambiguous. Show the absolute date in-line and
+    # the full time-of-day (with TZ) on hover.
+    created_dt = tweet.created_at
+    if created_dt.tzinfo is None:
+        created_dt = created_dt.replace(tzinfo=timezone.utc)
+    created_abs = created_dt.strftime("%b %d, %Y")
+    created_title = created_dt.strftime("%b %d, %Y at %I:%M %p %Z")
+
     card_html = f"""
     <div class="chirp-card score-{tier}">
         <span class="chirp-badge score-{tier}">{tweet.relevance_score}/100</span><span class="chirp-chip {chip_class}">{chip_label}</span>
@@ -100,6 +109,7 @@ def render_tweet_card(tweet: NormalizedTweet, is_saved: bool = False) -> None:
         </div>
         <div class="chirp-content">{content}</div>
         <div class="chirp-meta">{_relative_time(tweet.created_at)}
+            &nbsp;·&nbsp; <span class="chirp-date" title="{created_title}">{created_abs}</span>
             &nbsp;·&nbsp; {tweet.likes} likes &nbsp;·&nbsp; {tweet.retweets} reposts
             &nbsp;·&nbsp; <a href="{tweet_url}" target="_blank">Open on X ↗</a>
         </div>

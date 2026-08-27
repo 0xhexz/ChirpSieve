@@ -1,0 +1,13 @@
+# Files that must never enter the Docker image.
+# Secrets: `.env` is injected at run time via docker-compose `env_file`.
+.env
+.venv/
+__pycache__/
+*.pyc
+data/
+tests/
+docs/
+.git/
+.gitignore
+*.md
+.pytest_cache/

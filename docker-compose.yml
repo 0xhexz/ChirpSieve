@@ -1,0 +1,22 @@
+# 🐦 ChirpSieve — one-command local deploy
+#
+#   docker compose up -d
+#
+# Reads your keys from `.env` (copy .env.example → .env first).
+# Search history + saved leads persist in the `chirpsieve_data` named volume.
+
+services:
+  chirpsieve:
+    build: .
+    image: chirpsieve:latest
+    container_name: chirpsieve
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    volumes:
+      - chirpsieve_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  chirpsieve_data:

@@ -371,3 +371,21 @@ def test_calculate_max_pages_for_timeframe():
 
 
 
+
+
+def test_build_query_string_keyword_mode_quotes_and_ors():
+    """Gap 2: short keywords produce a combinatorial query (intent × nouns)."""
+    from core.query_processor import build_keyword_structured_query
+
+    sq = build_keyword_structured_query("video editor, AI workflow, automation")
+    q = build_query_string(sq)
+    # Combinatorial: two OR-groups — intent verbs × topic nouns.
+    assert '"video editor"' in q
+    assert '"AI workflow"' in q
+    assert "automation" in q
+    # Intent verbs present (the built-in group).
+    assert '"looking for"' in q or '"need"' in q
+    # Default spam exclusions + no-retweet + English enforced.
+    assert "-is:retweet" in q
+    assert "lang:en" in q
+    assert "-giveaway" in q

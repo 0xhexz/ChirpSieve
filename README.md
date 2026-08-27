@@ -11,8 +11,10 @@ and annotated with a 💡 AI Note explaining *why* each one is a lead.
 
 ## What it does
 
-1. **You describe your goal** in natural language (e.g. *"People asking for help
-   editing their podcast"*) plus what you offer (*"podcast editing service"*).
+1. **Two search modes** — describe your goal in natural language (e.g. *"People
+   asking for help editing their podcast"*), or switch to **🔍 Keywords** for a
+   direct, instant Twitter query (e.g. `video editor, AI workflow`) with no AI
+   planning call.
 2. **LLM query extraction** — your prompt becomes a structured Twitter search
    (keywords, alternative phrasings, hashtags, exclusions).
 3. **TwtAPI fetch** — recent, English, non-retweet tweets matching the query.
@@ -21,7 +23,8 @@ and annotated with a 💡 AI Note explaining *why* each one is a lead.
 5. **Composite scoring** — the AI score is blended with engagement and author
    authority into a final 0–100 relevance score.
 6. **Ranked feed** — leads are shown as cards with a score badge, a 💡 AI Note,
-   and a link to the tweet. Filter by minimum score, sort, and export to CSV.
+   the **absolute timestamp** (full time on hover), and a link to the tweet.
+   Filter by minimum score, sort, and export to CSV.
 
 Every search runs **live** — stored results are never replayed automatically.
 Each completed search is saved permanently to SQLite (Search History in the
@@ -164,7 +167,25 @@ pytest tests/ -v
 ```
 
 All external services (TwtAPI HTTP and the LLM) are mocked — the suite makes no
-network calls and needs no real API keys.
+network calls and needs no real API keys. Currently **118 tests** (all pass).
+
+---
+
+## Deployment (see [`docs/HOSTING.md`](./docs/HOSTING.md))
+
+**Docker (recommended):**
+```bash
+cp .env.example .env      # fill in your keys
+docker compose up -d      # one-command deploy
+```
+
+**Self-hosted (classic):**
+```bash
+streamlit run app.py
+```
+
+Search history and saved leads persist in a SQLite database — with Docker the
+`data/` folder lives in a named volume that survives restarts and redeploys.
 
 ---
 

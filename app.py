@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 
 from core.cache_manager import get_saved_leads, initialize_db
 from core.errors import SearchCancelled, SearchError
-from core.query_processor import process_query
+from core.query_processor import build_keyword_structured_query, process_query
 from ui.components import render_results_feed, render_saved_view
 from ui.sidebar import render_sidebar
 from ui.styles import inject_css
@@ -92,8 +92,13 @@ def _event_lines(evt: dict) -> tuple[str, str]:
     return "Working…", ""
 
 
-def _run_search_worker(q, cancel_evt, prompt, service, tf, cs, ce, sid):
-    """Pipeline thread: pushes ('evt'|'done'|'cancelled'|'error', payload)."""
+def _run_search_worker(q, cancel_evt, prompt, service, tf, cs, ce, sid,
+                       structured_query=None):
+    """Pipeline thread: pushes ('evt'|'done'|'cancelled'|'error', payload).
+
+    ``structured_query`` (optional) short-circuits the LLM planning step — used
+    by keyword search mode (Gap 2).
+    """
     def cb(evt):
         if cancel_evt.is_set():
             raise SearchCancelled()
@@ -105,6 +110,7 @@ def _run_search_worker(q, cancel_evt, prompt, service, tf, cs, ce, sid):
             timeframe=tf, custom_start=cs, custom_end=ce,
             session_id=sid, progress=cb,
             cancel_check=cancel_evt.is_set,
+            structured_query=structured_query,
         )
         q.put(("done", res))
     except SearchCancelled:
@@ -117,19 +123,74 @@ def _run_search_worker(q, cancel_evt, prompt, service, tf, cs, ce, sid):
 
 def render_search_page() -> None:
     """Search form + staged pipeline + results feed (the home page)."""
-    user_prompt = st.text_input(
-        "Search",
-        key="user_prompt",
-        placeholder="e.g. people looking for someone to build an AI chatbot",
-    )
-    col_svc, col_tf = st.columns([1.6, 1.4])
-    with col_svc:
-        service_description = st.text_input(
-            "What service do you sell?",
-            key="service_description",
-            placeholder="e.g. custom AI workflows and automation",
+    # Apply any pending keyword fill from the niche chips BEFORE the widget
+    # renders (Streamlit forbids modifying a widget key after it is created).
+    _fill = st.session_state.pop("kw_fill", "")
+    if _fill:
+        st.session_state["user_prompt"] = _fill
+
+    # Search mode: natural-language (LLM plans the query) or raw keywords
+    # (direct Twitter query, no LLM call — Gap 2, bounty requires both).
+    keyword_mode = st.radio(
+        "Search mode",
+        ["✨ Natural language", "🔍 Keywords"],
+        horizontal=True,
+        index=0,
+        key="search_mode",
+        help=(
+            "Natural language: the AI turns your sentence into a search plan. "
+            "Keywords: type comma-separated terms for a direct, instant query."
+        ),
+    ) == "🔍 Keywords"
+    if keyword_mode:
+        user_prompt = st.text_input(
+            "Keywords (comma-separated)",
+            key="user_prompt",
+            placeholder="e.g. video editor, AI workflow, chatbot",
+            help=(
+                "Short topic words (1-3 words each) are auto-matched with "
+                "buyer-intent phrases (need, looking for, hire…). Complete "
+                "phrases like 'looking for a video editor' work too."
+            ),
         )
-    with col_tf:
+        # One-click proven niches: fills the keyword box so the user can try a
+        # battle-tested query instantly (no search auto-triggered — review first).
+        # PROVEN NICHE KEYWORDS are SHORT topic terms only (1-3 words) — the
+        # builder ANDs them with buyer-intent verbs automatically (Format C,
+        # docs/KEYWORD_FORMAT_RESEARCH.md), so full sentences are unnecessary.
+        _NICHES = (
+            ("🎬 AI UGC",
+             "AI UGC, UGC ads, AI video creator, AI video ads, faceless video"),
+            ("⚙️ Workflows",
+             "AI workflow, AI automation, n8n, make.com, AI agent"),
+            ("🎞️ Video Edit",
+             "video editor, video editing, YouTube editor, podcast editor, shorts editor"),
+            ("🤖 Chatbot",
+             "AI chatbot, chatbot, custom GPT, ChatGPT, GPT integration"),
+            ("🌐 Web Design",
+             "website, landing page, web designer, web design, ecommerce site"),
+        )
+        st.caption("**Try a proven niche** — click to fill:")
+        _cols = st.columns(len(_NICHES))
+        for _col, (_label, _kws) in zip(_cols, _NICHES):
+            with _col:
+                if st.button(
+                    _label, key=f"kw_{_label}", use_container_width=True,
+                ):
+                    st.session_state["kw_fill"] = _kws
+                    st.rerun(scope="app")
+    else:
+        user_prompt = st.text_input(
+            "Search",
+            key="user_prompt",
+            placeholder="e.g. people looking for someone to build an AI chatbot",
+        )
+    if keyword_mode:
+        # Keyword mode is self-contained: the keywords ARE the service, so no
+        # separate "What service do you sell?" field — effective_service falls
+        # back to the keywords (app.py), giving the intent classifier exactly
+        # the context it needs (config/prompts.py BATCH_*_PROMPT).
+        service_description = ""
         timeframe_label = st.selectbox(
             "Lead Freshness (Timeframe)",
             options=[
@@ -141,6 +202,26 @@ def render_search_page() -> None:
             index=0,
             key="timeframe_select",
         )
+    else:
+        col_svc, col_tf = st.columns([1.6, 1.4])
+        with col_svc:
+            service_description = st.text_input(
+                "What service do you sell?",
+                key="service_description",
+                placeholder="e.g. custom AI workflows and automation",
+            )
+        with col_tf:
+            timeframe_label = st.selectbox(
+                "Lead Freshness (Timeframe)",
+                options=[
+                    "🔥 Past 7 Days (Recommended)",
+                    "⚡ Past 24 Hours",
+                    "📅 Past 30 Days",
+                    "⚙️ Custom Date Range...",
+                ],
+                index=0,
+                key="timeframe_select",
+            )
 
     custom_start = None
     custom_end = None
@@ -180,8 +261,10 @@ def render_search_page() -> None:
         st.error("From date must be on or before To date.")
         dates_ok = False
 
-    # First-run guidance: three proven niches, one click to fill the box.
-    if st.session_state.get("results") is None:
+    # First-run guidance (NATURAL-LANGUAGE mode only): three proven niches,
+    # one click to fill the box. Keyword mode has its own chips above — showing
+    # both made the section render twice.
+    if not keyword_mode and st.session_state.get("results") is None:
         st.markdown(
             '<p class="example-hint">Try a proven niche:</p>',
             unsafe_allow_html=True,
@@ -239,11 +322,19 @@ def render_search_page() -> None:
         st.session_state["search_log"] = []
         st.session_state["search_label"] = "Starting live search…"
         st.session_state["cancel_search"] = cancel_evt
+        # Keyword mode: build the StructuredQuery up-front (no LLM call) and
+        # hand it to the worker, which passes it straight into process_query.
+        kw_sq = (
+            build_keyword_structured_query(user_prompt.strip())
+            if keyword_mode
+            else None
+        )
         threading.Thread(
             target=_run_search_worker,
             args=(q, cancel_evt, user_prompt.strip(), effective_service,
                   timeframe_val, custom_start, custom_end,
                   st.session_state["session_id"]),
+            kwargs={"structured_query": kw_sq},
             daemon=True,
         ).start()
 

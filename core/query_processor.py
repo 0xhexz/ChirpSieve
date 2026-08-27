@@ -11,13 +11,14 @@ has no Streamlit imports (AGENT.md Rule 3).
 
 import json
 import logging
+import re
 
 import openai
 import pydantic
 
 from config import settings
 
-from config.prompts import KEYWORD_EXTRACTION_PROMPT
+from config.prompts import DEFAULT_EXCLUDE_TERMS, KEYWORD_EXTRACTION_PROMPT, KEYWORD_MODE_INTENT_VERBS
 from core.cache_manager import save_results
 from core.data_models import NormalizedTweet, StructuredQuery
 
@@ -91,6 +92,100 @@ def _parse_query_json(content: str) -> StructuredQuery:
     """Parse raw LLM content into a StructuredQuery; raises on bad format."""
     data = json.loads(_clean_json_str(content))
     return StructuredQuery(**data)
+
+
+# Last-word expansions that are too generic to help precision — a bare
+# "ads", "site" or "design" ANDed with intent verbs floods the 50-result cap
+# with chatter. The keyword builder skips these when deriving short versions.
+_GENERIC_NOUN_WORDS = {
+    "ads", "app", "apps", "help", "service", "services", "software", "site",
+    "tool", "tools", "company", "business", "solution", "solutions", "design",
+    "content", "marketing", "agency", "agent", "bot", "page", "video",
+}
+
+
+def _expand_nouns(terms: list[str], limit: int = 6) -> list[str]:
+    """Derive short topic words from multi-word keywords.
+
+    "video editor" → also "editor", so informal buyer tweets like
+    "my editor ghosted me, looking for a new one" still match. The last word is
+    the core noun of English role/service phrases. Generic words are skipped.
+    """
+    nouns = list(terms)
+    for t in terms:
+        words = [w for w in t.split() if w]
+        if len(words) > 1:
+            last = words[-1].lower()
+            if len(last) >= 4 and last not in _GENERIC_NOUN_WORDS:
+                nouns.append(last)
+    # De-dup, preserve order, cap (build_query_string caps the noun group at 6).
+    seen: set[str] = set()
+    out: list[str] = []
+    for n in nouns:
+        key = n.lower()
+        if key not in seen:
+            seen.add(key)
+            out.append(n)
+    return out[:limit]
+
+
+def build_keyword_structured_query(raw: str) -> StructuredQuery:
+    """Turn comma/semicolon-separated keywords into a StructuredQuery directly.
+
+    Keyword mode skips the LLM planning call entirely (Gap 2). Two behaviours
+    (docs/KEYWORD_FORMAT_RESEARCH.md, Format C):
+
+    - **Short terms** (≤3 words each) are treated as TOPIC NOUNS and
+      AND-combined with the built-in buyer-intent verb group
+      (``KEYWORD_MODE_INTENT_VERBS``) — the combinatorial query
+      ``(need OR looking for OR …) ("video editor" OR editor OR …)`` that
+      surfaces seekers, not chatter.
+    - **Long terms** (>3 words — e.g. a user pasting "looking for a video
+      editor") fall back to the legacy flat-OR path so those complete phrases
+      keep working untouched.
+
+    Args:
+        raw: e.g. ``"video editor, AI UGC, n8n"``
+
+    Returns:
+        A ready-to-fetch StructuredQuery (no LLM round-trip).
+    """
+    terms = [t.strip() for t in re.split(r"[,;]+", raw) if t.strip()]
+    if not terms:
+        terms = [""]
+
+    short = [t for t in terms if len(t.split()) <= 3]
+    long = [t for t in terms if len(t.split()) > 3]
+
+    if short and not long:
+        # Combinatorial (Format C): intent verbs × short topic nouns.
+        nouns = _expand_nouns(short)
+        return StructuredQuery(
+            keywords=", ".join(short),
+            alternative_queries=[],
+            hashtags=[],
+            exclude_terms=DEFAULT_EXCLUDE_TERMS.copy(),
+            intent_description=f"Keyword search: {', '.join(short[:3])}",
+            intent_phrases=KEYWORD_MODE_INTENT_VERBS.copy(),
+            target_nouns=nouns,
+            explorer_terms=[],
+            sample_buyer_tweets=[],
+            reasoning="",
+        )
+
+    # Legacy flat-OR (mixed or all-long input): respect every phrase as-is.
+    return StructuredQuery(
+        keywords=terms[0],
+        alternative_queries=terms[1:] or [],
+        hashtags=[],
+        exclude_terms=DEFAULT_EXCLUDE_TERMS.copy(),
+        intent_description=f"Keyword search: {', '.join(terms[:3])}",
+        intent_phrases=[],
+        target_nouns=[],
+        explorer_terms=[],
+        sample_buyer_tweets=[],
+        reasoning="",
+    )
 
 
 def extract_structured_query(user_prompt: str) -> StructuredQuery | None:
@@ -239,6 +334,7 @@ def process_query(
     session_id: str = "",
     progress=None,
     cancel_check=None,
+    structured_query: StructuredQuery | None = None,
 ) -> list[NormalizedTweet]:
     """Run the full search pipeline for a user prompt with timeframe filtering.
 
@@ -302,28 +398,29 @@ def process_query(
             except Exception:  # a UI glitch must never kill the pipeline
                 logger.exception("progress callback failed")
 
-    # 3. Extract a structured query from the natural-language prompt.
-    emit({"stage": "extract"})
-    structured_query = extract_structured_query(user_prompt)
+    # 3. Build a structured query — from the LLM (natural language) or, in
+    # keyword mode, straight from the raw keywords with NO LLM round-trip.
     if structured_query is None:
-        logger.warning("process_query: could not build a structured query.")
-        raise SearchError(
-            "extract",
-            "The AI could not turn that prompt into a search plan. "
-            "Try rephrasing it (e.g. 'people looking for a video editor').",
+        emit({"stage": "extract"})
+        structured_query = extract_structured_query(user_prompt)
+        if structured_query is None:
+            logger.warning("process_query: could not build a structured query.")
+            raise SearchError(
+                "extract",
+                "The AI could not turn that prompt into a search plan. "
+                "Try rephrasing it (e.g. 'people looking for a video editor').",
+            )
+        emit(
+            {
+                "stage": "plan",
+                "query": build_query_string(structured_query),
+                "n_nouns": len(getattr(structured_query, "target_nouns", []) or []),
+            }
         )
 
     # Inject timeframe date bounds into StructuredQuery
     structured_query.since_date = since_date
     structured_query.until_date = until_date
-
-    emit(
-        {
-            "stage": "plan",
-            "query": build_query_string(structured_query),
-            "n_nouns": len(getattr(structured_query, "target_nouns", []) or []),
-        }
-    )
 
     # 4. Fetch tweets from TwtAPI (auth/network failures raise SearchError).
     tweets = fetch_for_query(structured_query)

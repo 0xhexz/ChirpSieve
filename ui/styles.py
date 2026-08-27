@@ -152,6 +152,26 @@ _CSS_TEMPLATE = Template("""
     }
     div[data-testid="stSelectbox"] svg { fill: $MUTED; }
 
+    /* ================= Tooltips (the "?" help bubble) =================
+       The blanket "p, span { color: $TEXT }" rule above also hits tooltip
+       content, and Streamlit's native base theme is DARK: in light mode the
+       tooltip box is dark (native) but our rule paints the text dark too →
+       dark-on-dark, invisible. Force the whole bubble to follow theme tokens. */
+    [data-testid="stTooltipContent"],
+    [data-testid="stTooltipErrorContent"] {
+        background: $SURFACE !important;
+        color: $TEXT !important;
+        border: 1px solid $BORDER !important;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, .15) !important;
+    }
+    [data-testid="stTooltipContent"] p,
+    [data-testid="stTooltipContent"] span,
+    [data-testid="stTooltipContent"] li,
+    [data-testid="stTooltipErrorContent"] p,
+    [data-testid="stTooltipErrorContent"] span {
+        color: $TEXT !important;
+    }
+
     /* ================= Buttons: hierarchy, not decoration ============
        Only the PRIMARY kind gets color (the one true CTA per screen).
        Secondary/utility buttons stay native-quiet; destructive actions are

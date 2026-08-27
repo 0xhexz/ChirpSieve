@@ -6,6 +6,28 @@ are populated in Phase 4 (KEYWORD_EXTRACTION_PROMPT) and Phase 5
 (INTENT_CLASSIFICATION_PROMPT).
 """
 
+# Default spam exclusions shared by the NL extraction prompt AND the raw
+# keyword mode (Gap 2). Kept in one place so both paths stay consistent.
+DEFAULT_EXCLUDE_TERMS = ["giveaway", "airdrop", "whitelist", "nft", "bot"]
+
+# Buyer-intent verbs auto-ANDed with short keyword-mode terms (Gap 2 / v2).
+# Per DEEP_RESEARCH_QUERY_PROCESSOR.md #3, a lone topic noun ("video editor")
+# matches everyone TALKING about the topic — combining it with an intent verb
+# group ("need", "looking for", …) surfaces only people seeking help. These are
+# UNIVERSAL (same for every niche): buyers of any service say "need X",
+# "looking for X", "who can X", etc. The keyword-mode builder adds this group
+# implicitly; users still type only short topic keywords.
+KEYWORD_MODE_INTENT_VERBS = [
+    "need",
+    "looking for",
+    "who can",
+    "hire",
+    "recommend",
+    "anyone know",
+    "help me",
+    "ISO",
+]
+
 KEYWORD_EXTRACTION_PROMPT = """
 You are a Twitter/X search query planner for a lead-generation tool.
 A seller describes what they offer; you produce a structured search PLAN that

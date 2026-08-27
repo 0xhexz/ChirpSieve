@@ -13,6 +13,7 @@ import openai
 
 from core.data_models import NormalizedTweet, StructuredQuery
 from core.query_processor import (
+    build_keyword_structured_query,
     extract_structured_query,
     get_llm_client,
     process_query,
@@ -312,3 +313,116 @@ def test_process_query_emits_progress_events(
     # Scoring progress is forwarded into the classifier as a callable.
     kwargs = mock_classify.call_args.kwargs
     assert callable(kwargs.get("progress_cb"))
+
+
+# --- Keyword search mode (Gap 2) -----------------------------------------
+
+
+def test_build_keyword_query_short_terms_use_combinatorial():
+    """Short keywords (≤3 words) → Format C: intent verbs × topic nouns.
+
+    This is the documented "core insight" (DEEP_RESEARCH_QUERY_PROCESSOR.md #3):
+    a lone topic noun matches chatter, so the builder ANDs the user's nouns
+    with a universal buyer-intent verb group.
+    """
+    sq = build_keyword_structured_query("video editor, AI workflow; automation")
+    # All terms short → combinatorial mode.
+    assert sq.intent_phrases  # built-in intent verbs present
+    assert "need" in sq.intent_phrases and "looking for" in sq.intent_phrases
+    assert "video editor" in sq.target_nouns
+    assert "AI workflow" in sq.target_nouns
+    assert "automation" in sq.target_nouns
+    # No legacy alternatives — combo mode ignores them.
+    assert sq.alternative_queries == []
+    # Default spam exclusions carried over.
+    assert "giveaway" in sq.exclude_terms
+
+
+def test_build_keyword_query_expands_short_nouns():
+    """Multi-word keywords also derive their last word (recall for informal
+    phrasings like 'my editor ghosted me'), skipping generic words."""
+    sq = build_keyword_structured_query("video editor")
+    assert "video editor" in sq.target_nouns
+    assert "editor" in sq.target_nouns  # short version derived
+    # Generic words are NOT expanded.
+    sq2 = build_keyword_structured_query("AI video ads")
+    assert "ads" not in sq2.target_nouns
+
+
+def test_build_keyword_query_single_term():
+    """A single keyword → still combinatorial (intent verbs + one noun)."""
+    sq = build_keyword_structured_query("chatbot")
+    assert sq.keywords == "chatbot"
+    assert "chatbot" in sq.target_nouns
+    assert sq.intent_phrases  # intent verbs still added
+
+
+def test_build_keyword_query_strips_empty_terms():
+    """Trailing/leading separators and blank terms are dropped."""
+    sq = build_keyword_structured_query("  video ,, editor ;  ")
+    assert "video" in sq.target_nouns
+    assert "editor" in sq.target_nouns
+    assert sq.intent_phrases
+
+
+def test_build_keyword_query_long_phrase_falls_back_to_flat_or():
+    """A user typing a complete intent phrase (>3 words) keeps it as-is via the
+    legacy flat-OR path — no combinatorial rewriting."""
+    sq = build_keyword_structured_query("looking for a video editor")
+    assert sq.keywords == "looking for a video editor"
+    assert sq.alternative_queries == []
+    # Legacy mode: no intent_phrases/target_nouns.
+    assert sq.intent_phrases == []
+    assert sq.target_nouns == []
+
+
+def test_build_keyword_query_mixed_input_falls_back_to_flat_or():
+    """Short + long mixed input → legacy OR of all terms (least surprise)."""
+    sq = build_keyword_structured_query("video editor, looking for AI UGC")
+    assert sq.keywords == "video editor"
+    assert sq.alternative_queries == ["looking for AI UGC"]
+    assert sq.intent_phrases == []
+    assert sq.target_nouns == []
+
+
+@patch("core.query_processor.save_results")
+@patch("core.intent_classifier.classify_and_score")
+@patch("core.twitter_fetcher.fetch_for_query")
+@patch("core.query_processor.extract_structured_query")
+def test_process_query_with_structured_query_skips_llm(
+    mock_extract, mock_fetch, mock_classify, mock_save
+):
+    """Keyword mode: when a StructuredQuery is provided, the LLM extraction
+    is NOT called and no 'extract'/'plan' progress events are emitted."""
+    events = []
+
+    def cb(evt):
+        events.append(evt)
+
+    tweet = NormalizedTweet(
+        tweet_id="1",
+        author_name="A",
+        author_handle="a",
+        author_followers=10,
+        content="c",
+        created_at=datetime(2026, 8, 26, 10, 0, 0),
+        likes=0,
+        retweets=0,
+        tweet_url="u",
+        source="twtapi",
+    )
+    mock_fetch.return_value = [tweet]
+    mock_classify.return_value = [tweet]
+
+    sq = build_keyword_structured_query("video editor, AI workflow")
+    result = process_query("video editor", "svc", progress=cb, structured_query=sq)
+
+    assert result == [tweet]
+    mock_extract.assert_not_called()  # NO LLM planning call
+    mock_fetch.assert_called_once()
+    stages = [e["stage"] for e in events]
+    assert "extract" not in stages
+    assert "plan" not in stages
+    assert "fetch" in stages
+    # Timeframe bounds still injected into the provided query.
+    assert sq.since_date is not None
