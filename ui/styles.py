@@ -112,6 +112,44 @@ _CSS_TEMPLATE = Template("""
         background: $INPUT_BG !important; color: $TEXT !important;
         border: 1px solid $BORDER !important; border-radius: 8px !important;
     }
+    /* Selectbox inner value text — Streamlit 1.62 renders it in an <input>
+       whose color comes from the native base theme (white in dark base),
+       making it invisible on the light INPUT_BG. */
+    div[data-testid="stSelectbox"] input {
+        color: $TEXT !important;
+        caret-color: $TEXT !important;
+    }
+    /* Selectbox dropdown popup — Streamlit 1.62 uses this testid (NOT
+       baseweb). The native base theme gives it a black background even in
+       light mode. Theme tokens adapt both ways. */
+    div[data-testid="stSelectboxVirtualDropdown"] {
+        background: $SURFACE !important;
+        border: 1px solid $BORDER !important;
+        border-radius: 8px !important;
+    }
+    div[data-testid="stSelectboxVirtualDropdown"] li,
+    div[data-testid="stSelectboxVirtualDropdown"] [data-item-hl] {
+        color: $TEXT !important;
+        background: transparent !important;
+    }
+    div[data-testid="stSelectboxVirtualDropdown"] [data-hovered] [data-item-hl],
+    div[data-testid="stSelectboxVirtualDropdown"] [data-focused] [data-item-hl] {
+        background: $CARD !important;
+        color: $TEXT !important;
+    }
+    /* Date picker popups (calendar, month/year header, quick-select) — same
+       native-dark-theme bleed; make them follow the theme tokens too. */
+    div[data-testid="stDateInputCalendar"],
+    div[data-testid="stDateInputHeaderPickerPopover"],
+    div[data-testid="stDateInputQuickSelectPopover"] {
+        background: $SURFACE !important;
+        border: 1px solid $BORDER !important;
+        border-radius: 8px !important;
+        color: $TEXT !important;
+    }
+    div[data-testid="stDateInputCalendar"] * {
+        color: $TEXT !important;
+    }
     div[data-testid="stSelectbox"] svg { fill: $MUTED; }
 
     /* ================= Buttons: hierarchy, not decoration ============
