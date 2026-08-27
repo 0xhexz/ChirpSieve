@@ -105,12 +105,6 @@ def _history_fragment() -> None:
     # ---- callbacks: run BEFORE the fragment re-renders ----
     def _arm(qh: str):
         armed[qh] = True
-        # only one confirmation UI open at a time
-        st.session_state["confirm_clear_history"] = False
-
-    def _arm_clear_all():
-        armed.clear()
-        st.session_state["confirm_clear_history"] = True
 
     def _cancel(qh: str):
         armed.pop(qh, None)
@@ -127,14 +121,6 @@ def _history_fragment() -> None:
             st.session_state["user_prompt"] = query_text
             st.session_state["service_description"] = service_description
             st.session_state["view"] = "search"
-
-    def _cancel_clear_all():
-        st.session_state["confirm_clear_history"] = False
-        armed.clear()
-
-    def _delete_everything():
-        cache_manager.clear_all_searches()
-        st.session_state["confirm_clear_history"] = False
 
     for s in shown:
         title = (s["query_text"] or "untitled")[:40]
@@ -181,25 +167,3 @@ def _history_fragment() -> None:
                     on_click=_arm,
                     args=(qh,),
                 )
-
-    # Type-to-confirm nuclear option, inline in the same fragment.
-    if st.session_state.get("confirm_clear_history"):
-        st.warning(f"This deletes ALL {len(searches)} searches permanently.")
-        typed = st.text_input('Type "ChirpSieve" to confirm', key='clear_all_typed')
-        c_yes, c_no = st.columns(2)
-        c_yes.button(
-            "Delete everything",
-            key="clear_all_delete",
-            type="primary",
-            disabled=typed.strip() != "ChirpSieve",
-            use_container_width=True,
-            on_click=_delete_everything,
-        )
-        c_no.button(
-            "Cancel",
-            key="clear_all_cancel",
-            use_container_width=True,
-            on_click=_cancel_clear_all,
-        )
-    elif st.button("Clear all…", key="clear_all_arm", on_click=_arm_clear_all):
-        pass
