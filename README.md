@@ -173,7 +173,7 @@ pytest tests/ -v
 ```
 
 All external services (TwtAPI HTTP and the LLM) are mocked — the suite makes no
-network calls and needs no real API keys. Currently **118 tests** (all pass).
+network calls and needs no real API keys. Currently **128 tests** (all pass).
 
 ---
 
