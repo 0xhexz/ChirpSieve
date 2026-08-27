@@ -38,7 +38,10 @@ def main() -> None:
     """Run the ChirpSieve Streamlit app."""
     load_dotenv()
     initialize_db()
-    st.set_page_config(page_title="ChirpSieve", page_icon="🎯", layout="wide")
+    st.set_page_config(
+        page_title="ChirpSieve", page_icon="🎯", layout="wide",
+        initial_sidebar_state="expanded",
+    )
     inject_css()
 
     # One stable provenance tag per browser session, stored alongside every

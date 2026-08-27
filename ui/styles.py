@@ -51,9 +51,11 @@ _THEMES = {
 
 _CSS_TEMPLATE = Template("""
 <style>
-    /* Hide Streamlit's system header (hamburger + Deploy toolbar).
-       We ship our own brand header; the app menu is not needed in prod. */
-    header[data-testid="stHeader"] { display: none !important; }
+    /* Keep Streamlit's system header VISIBLE — it carries the sidebar
+       toggle (hamburger) + app menu, which the user needs to open the
+       sidebar (Starred, Search History/archive, Stats, Monitoring).
+       Hiding it (display:none) made the sidebar impossible to open.
+       We only tame the excess top padding our own header adds. */
     .block-container { padding-top: 1.2rem !important; }
 
     /* ================= App canvas ================= */
