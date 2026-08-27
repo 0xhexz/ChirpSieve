@@ -80,17 +80,14 @@ _CSS_TEMPLATE = Template("""
     }
 
     /* Theme toggle floats on the system header bar (top-right pill).
-       The checkbox lives in a chain of wrapper divs (stWidget > stCheckbox
-       > label[data-baseweb="checkbox"]). We fix the OUTER wrapper so nothing
-       is left in the document flow (no stray gap below the caption), and
-       style the label as a compact pill. `:has` keeps this scoped to the
-       single theme toggle — no other widget is affected. */
-    div[data-testid="stWidget"]:has(label[data-baseweb="checkbox"]),
-    div[data-testid="stCheckbox"]:has(label[data-baseweb="checkbox"]) {
+       The st-key-light_mode class (Streamlit appends st-key-{widget_key})
+       is the stable hook — no fragile :has with data-baseweb needed.
+       Fixed position removes it from the document flow, so no gap. */
+    .st-key-light_mode {
         position: fixed !important;
         top: 0.1rem !important;
-        right: 0.8rem !important;
-        z-index: 1000 !important;
+        right: 7.5rem !important;   /* left of Streamlit's Deploy/app-menu buttons */
+        z-index: 1000000 !important; /* above stToolbar (z 999990) so it is clickable */
         width: auto !important;
         height: auto !important;
         margin: 0 !important;
@@ -99,28 +96,56 @@ _CSS_TEMPLATE = Template("""
         border: none !important;
         box-shadow: none !important;
     }
-    div[data-testid="stCheckbox"]:has(label[data-baseweb="checkbox"])
-        label[data-baseweb="checkbox"] {
+    .st-key-light_mode label {
         background: $SURFACE !important;
         border: 1px solid $BORDER !important;
         border-radius: 999px !important;
         padding: 0.05rem 0.6rem !important;
         box-shadow: 0 2px 6px rgba(0,0,0,.08);
-        gap: 0.35rem !important;
+        gap: 0.3rem !important;
         margin: 0 !important;
+        width: auto !important;
+        height: auto !important;
+        align-items: center !important;
     }
-    div[data-testid="stCheckbox"]:has(label[data-baseweb="checkbox"])
-        label[data-baseweb="checkbox"]:hover {
+    .st-key-light_mode label:hover {
         border-color: $ACCENT !important;
     }
-    /* Compact label text so the pill reads cleanly on the header */
-    div[data-testid="stCheckbox"]:has(label[data-baseweb="checkbox"])
-        label[data-baseweb="checkbox"] span,
-    div[data-testid="stCheckbox"]:has(label[data-baseweb="checkbox"])
-        label[data-baseweb="checkbox"] p {
+    /* Label text — compact, visible in both themes */
+    .st-key-light_mode [data-testid="stWidgetLabel"] p {
         color: $TEXT !important;
         font-size: 0.78rem !important;
         font-weight: 600 !important;
+        margin: 0 !important;
+    }
+    /* Switch track — the div that is NOT the hidden input span and NOT
+       the stWidgetLabel. Forced colors so the knob is never white-on-white
+       in light mode. Checked = light mode active (track accent, knob white). */
+    .st-key-light_mode label > div:not([data-testid="stWidgetLabel"]):not([style*="clip"]) {
+        background: $BORDER !important;
+        width: 2rem !important;
+        height: 1.1rem !important;
+        border-radius: 999px !important;
+        position: relative !important;
+        flex-shrink: 0 !important;
+    }
+    .st-key-light_mode label:has(input:checked) > div:not([data-testid="stWidgetLabel"]):not([style*="clip"]) {
+        background: $ACCENT !important;
+    }
+    /* Switch knob — the child div inside the track */
+    .st-key-light_mode label > div:not([data-testid="stWidgetLabel"]):not([style*="clip"]) > div {
+        background: $TEXT !important;
+        width: 0.8rem !important;
+        height: 0.8rem !important;
+        border-radius: 50% !important;
+        position: absolute !important;
+        top: 0.15rem !important;
+        left: 0.15rem !important;
+        transition: left 0.15s ease !important;
+    }
+    .st-key-light_mode label:has(input:checked) > div:not([data-testid="stWidgetLabel"]):not([style*="clip"]) > div {
+        background: #ffffff !important;
+        left: 1.05rem !important;
     }
     .block-container { padding-top: 1.2rem !important; }
 
