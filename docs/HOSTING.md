@@ -68,6 +68,8 @@ from a GitHub repo — no server to manage.
    LLM_API_KEY="..."
    LLM_BASE_URL="https://api.openai.com/v1"
    LLM_MODEL="gpt-4o-mini"
+   CHIRPSIEVE_USERNAME="admin"
+   CHIRPSIEVE_PASSWORD="a_strong_password"
    ```
    > ChirpSieve reads `LLM_*` from the environment, so these become the app's
    > secrets automatically.

@@ -1,6 +1,6 @@
 # 🐦 ChirpSieve — container image
 # One-command deployment: the named volume in docker-compose.yml persists
-# data/pond.db (search history + saved leads) across restarts/redeploys.
+# data/chirpsieve.db (search history + saved leads) across restarts/redeploys.
 
 FROM python:3.11-slim
 

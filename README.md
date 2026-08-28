@@ -82,6 +82,8 @@ has all four keys:
 | `LLM_API_KEY` | ✅* | API key for your LLM provider | — |
 | `LLM_BASE_URL` | ✅ | OpenAI-compatible base URL | `https://api.openai.com/v1` |
 | `LLM_MODEL` | ✅ | Model name to use | `gpt-4o-mini` |
+| `CHIRPSIEVE_USERNAME` | ✅ | Login username (password gate) | `admin` |
+| `CHIRPSIEVE_PASSWORD` | ✅ | Login password (password gate) | `change_this` |
 
 \* `LLM_API_KEY` may be any placeholder (e.g. `ollama`) when using a local
 Ollama server that doesn't require authentication.

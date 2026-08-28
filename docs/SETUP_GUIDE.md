@@ -134,13 +134,15 @@ of it called `.env`:
   ```
 
 Now open the new `.env` file in any text editor (Notepad, TextEdit, VS Code) and
-fill in your keys. It has four lines:
+fill in your keys. It has six lines:
 
 ```env
 TWTAPI_KEY=paste_your_twtapi_key_here
 LLM_API_KEY=paste_your_ai_key_here
 LLM_BASE_URL=https://api.openai.com/v1
 LLM_MODEL=gpt-4o-mini
+CHIRPSIEVE_USERNAME=admin
+CHIRPSIEVE_PASSWORD=pick_a_strong_password
 ```
 
 **Match the last three lines to your AI provider:**
@@ -171,6 +173,11 @@ Save the file when you're done.
 
 > **Keep `.env` private.** It holds your keys. Never share it or upload it
 > anywhere. The project is already set up to never include it when sharing code.
+
+> **Why username + password?** ChirpSieve has a built-in password gate. Anyone
+> who opens the app sees a login screen and can't use it without these two
+> credentials. If you skip them, the login screen always rejects every attempt —
+> so do set them. Use a strong password; nobody else needs to know it.
 
 ---
 
