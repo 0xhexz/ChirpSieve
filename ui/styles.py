@@ -72,6 +72,9 @@ _CSS_TEMPLATE = Template("""
     header[data-testid="stHeader"] [data-testid="stMainMenuButton"] svg {
         fill: $TEXT !important;
     }
+
+    /* Hide the Streamlit Deploy button — users deploy via Docker/GitHub only */
+    [data-testid="stDeployButton"] { display: none !important; }
     header[data-testid="stHeader"] button:hover,
     header[data-testid="stHeader"] [data-testid="stSidebarCollapseButton"]:hover,
     header[data-testid="stHeader"] [data-testid="stMainMenuButton"]:hover {
