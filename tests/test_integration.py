@@ -25,7 +25,7 @@ from core.data_models import TweetAnalysis
 @pytest.fixture()
 def temp_db(tmp_path):
     """Point settings.DB_PATH at a fresh temp DB and initialize the schema."""
-    db_file = tmp_path / "pond.db"
+    db_file = tmp_path / "chirpsieve.db"
     with patch.object(cache_manager.settings, "DB_PATH", str(db_file)):
         cache_manager.initialize_db()
         yield str(db_file)

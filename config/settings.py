@@ -48,4 +48,4 @@ RELEVANCE_SCORE_MEDIUM = 30  # yellow badge / default feed threshold
 SELLER_EXCLUSION_CONFIDENCE = 0.75
 
 LOG_LEVEL = "INFO"
-DB_PATH = "data/pond.db"
+DB_PATH = "data/chirpsieve.db"

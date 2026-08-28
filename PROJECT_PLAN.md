@@ -175,7 +175,7 @@ CACHE_TTL_MINUTES      = 15    # MUST stay 15 — data privacy rule
 RELEVANCE_SCORE_HIGH   = 70    # green badge
 RELEVANCE_SCORE_MEDIUM = 40    # yellow badge
 LOG_LEVEL              = "INFO"
-DB_PATH                = "data/pond.db"
+DB_PATH                = "data/chirpsieve.db"
 ```
 
 **`.env.example` must contain exactly:**

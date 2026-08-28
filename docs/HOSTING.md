@@ -41,7 +41,7 @@ ChirpSieve is now at **http://localhost:8501**.
 | **Reset saved data** | `docker compose down -v` ⚠️ deletes history + saved leads |
 
 **How data persistence works:** the `chirpsieve_data` volume is mounted at
-`/app/data`, which holds the SQLite database (`data/pond.db`). Restarts and
+`/app/data`, which holds the SQLite database (`data/chirpsieve.db`). Restarts and
 redeploys keep it — only `docker compose down -v` wipes it.
 
 ### 4. Make it accessible on the internet

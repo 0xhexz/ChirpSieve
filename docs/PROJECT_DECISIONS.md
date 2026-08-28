@@ -23,7 +23,7 @@ permanent, user-managed Search History:
 - `CACHE_TTL_MINUTES` removed from settings; ARCHITECTURE.md §4.4/§7.2 TTL
   wording and README's "cached 15 minutes" claim are superseded by this entry.
   Privacy posture changes accordingly: tweet data now persists in
-  `data/pond.db` until deleted by the user.
+  `data/chirpsieve.db` until deleted by the user.
 
 **Rationale:** Owner instruction ("ami 15 min cache rakhte chaina… lifetime
 save rakhte chai result soho… delete o kora zabe") followed by the follow-up

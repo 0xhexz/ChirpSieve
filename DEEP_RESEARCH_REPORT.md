@@ -22,7 +22,7 @@ The competitive gap the PROJECT_PLAN targets — cheap, intent-based buyer detec
 | Layer separation (`config` → `core` → `ui`) | Verified by grep: zero `streamlit` imports in `core/`; zero `requests`/`openai` in `ui/`; provider strings only in `config/settings.py` defaults | ✅ Clean |
 | `.env.example` exists | **File does not exist** — README step 4 (`cp .env.example .env`) fails for every new user | ❌ Broken |
 | Version-controlled repo | **No `.git` directory exists** — nothing is committed anywhere; GitHub deployment path impossible until initialized | ❌ Missing |
-| Cached data auto-purges after 15 min (`ARCHITECTURE.md` §7) | Expired rows are **never deleted** — `data/pond.db` currently holds 26 expired result sets containing full tweet text, authors, scores | ❌ Privacy claim false |
+| Cached data auto-purges after 15 min (`ARCHITECTURE.md` §7) | Expired rows are **never deleted** — `data/chirpsieve.db` currently holds 26 expired result sets containing full tweet text, authors, scores | ❌ Privacy claim false |
 | TwtAPI free tier 300 calls/mo, Basic $15, Plus $40 | Confirmed live on twtapi.com: Free $0 (300/mo, 100/hr), Basic $15 (50k/mo), Plus $40 (150k/mo) | ✅ Accurate |
 | ~$0.006–0.01 LLM cost/search (gpt-4o-mini @ $0.15/$0.60 per M tokens) | Arithmetic checks out (~20K input + few K output tokens per search incl. batching) | ✅ Plausible |
 | `RELEVANCE_SCORE_MEDIUM = 40` (docs) | Code says **30** (`settings.py:32`) | ⚠️ Drift |
@@ -46,7 +46,7 @@ The competitive gap the PROJECT_PLAN targets — cheap, intent-based buyer detec
 |---|---|---|
 | P1-1 | `.env.example` missing while referenced by README ×3 and SETUP_GUIDE | Onboarding is broken for anyone but you |
 | P1-2 | No git repository at all | No history, no backup, no deploy path (plan targets Streamlit Cloud via GitHub) |
-| P1-3 | Streamlit Community Cloud has an **ephemeral filesystem** — `data/pond.db` (saved_leads!) is wiped on every restart/redeploy. Plan never addresses persistence | Saved leads silently vanish in production |
+| P1-3 | Streamlit Community Cloud has an **ephemeral filesystem** — `data/chirpsieve.db` (saved_leads!) is wiped on every restart/redeploy. Plan never addresses persistence | Saved leads silently vanish in production |
 
 ### P2 — Quality / robustness
 
