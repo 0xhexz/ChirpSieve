@@ -36,18 +36,6 @@ def render_sidebar() -> None:
 
         st.divider()
 
-        # Auto-monitoring shortcut (Gap 1) with a live running count.
-        monitors = cache_manager.get_monitors()
-        running = sum(
-            1 for m in monitors if m.get("active") and not m.get("paused")
-        )
-        if st.button(
-            f"🛰️ Monitoring {f'· {running} running' if running else ''}",
-            use_container_width=True,
-        ):
-            st.session_state["view"] = "monitoring"
-            st.rerun(scope="app")
-
         saved = cache_manager.get_saved_leads()
         st.header(f"⭐ Starred · {len(saved)}")
         if st.button(
@@ -59,15 +47,14 @@ def render_sidebar() -> None:
 
         st.divider()
 
-        # Exit affordance: only after an archived session was loaded or a
-        # monitor feed is being viewed. Placed ABOVE the history list so it is
-        # the first thing a user sees after Load — resets the feed back to a
-        # fresh search form.
-        if st.session_state.get("loaded_from_archive") or st.session_state.get("viewing_feed"):
+        # Exit affordance: shown after an archived session was loaded AND after
+        # a fresh search produced results — resets the feed back to a clean
+        # search form either way.
+        if st.session_state.get("loaded_from_archive") or st.session_state.get("results"):
             if st.button("New Search", type="primary", use_container_width=True):
                 for k in ("results", "last_search_failed",
                           "last_error_msg", "last_info_msg",
-                          "loaded_from_archive", "viewing_feed"):
+                          "loaded_from_archive"):
                     st.session_state.pop(k, None)
                 st.session_state["user_prompt"] = ""
                 st.session_state["service_description"] = ""

@@ -10,28 +10,44 @@ import logging
 import queue
 import time
 import threading
-import uuid
 from collections.abc import Callable
 
 import streamlit as st
 from dotenv import load_dotenv
 
-from core import cache_manager, monitor_manager, telegram_bot
+from core import cache_manager
 from core.cache_manager import get_saved_leads, initialize_db
+from config import settings
 from core.errors import SearchCancelled, SearchError
 from core.query_processor import build_keyword_structured_query, process_query
-from ui import monitor_page as ui_monitor
 from ui.components import render_results_feed, render_saved_view
 from ui.sidebar import render_sidebar
 from ui.styles import inject_css
 
 logger = logging.getLogger(__name__)
 
-# Global refresh tracker: monitor_id → {"started": float, "done": bool}. Worker
-# threads set "done" when they finish; the engine drains stale / finished entries.
-# This is the ONLY cross-thread state — all other data lives in SQLite.
-_REFRESH_STATE: dict[str, dict] = {}
-_REFRESH_STALE_S = 1800  # if a thread is stuck this long, assume dead
+
+def _check_password() -> bool:
+    """Password gate so the deployed app stays private. Credentials come from
+    environment variables (CHIRPSIEVE_USERNAME / CHIRPSIEVE_PASSWORD) or
+    .streamlit/secrets.toml under [auth]. Returns True when the session is
+    unlocked."""
+    if st.session_state.get("authenticated"):
+        return True
+    st.title("🔒 ChirpSieve")
+    st.caption("Private — sign in to continue.")
+    user = st.text_input("Username", key="login_username")
+    pw = st.text_input("Password", type="password", key="login_password")
+    if st.button("Sign in", type="primary", key="login_btn"):
+        import os
+        expected_user = os.environ.get("CHIRPSIEVE_USERNAME") or st.secrets.get("auth", {}).get("username", "")
+        expected_pw = os.environ.get("CHIRPSIEVE_PASSWORD") or st.secrets.get("auth", {}).get("password", "")
+        if expected_user and expected_pw and user.strip() == expected_user and pw == expected_pw:
+            st.session_state["authenticated"] = True
+            st.rerun()
+        else:
+            st.error("Wrong username or password. Try again.")
+    return False
 
 
 def main() -> None:
@@ -42,7 +58,11 @@ def main() -> None:
         page_title="ChirpSieve", page_icon="🎯", layout="wide",
         initial_sidebar_state="expanded",
     )
+    st.session_state.setdefault("light_mode", True)  # default: light everywhere
     inject_css()
+
+    if not _check_password():
+        return  # locked — nothing below renders until unlocked
 
     # One stable provenance tag per browser session, stored alongside every
     # search so the History panel can group/filter by it.
@@ -54,7 +74,6 @@ def main() -> None:
     # (positioned via CSS in ui/styles.py, top-right of stHeader).
     st.title("🎯 ChirpSieve")
     st.caption("Find people actively asking to buy your service.")
-    st.session_state.setdefault("light_mode", True)
     mode_label = "☀️ Light mode" if st.session_state["light_mode"] else "🌙 Dark mode"
     st.toggle(mode_label, key="light_mode", value=True)
 
@@ -64,20 +83,12 @@ def main() -> None:
 
     saved_leads = get_saved_leads()
 
-    # Page router — the sidebar buttons flip between three pages. The monitor
-    # engine fragment is rendered on EVERY page so refreshes keep firing (and
-    # Telegram keeps delivering) no matter where the user is looking.
+    # Page router — the sidebar buttons flip between the search and saved pages.
     view = st.session_state.get("view")
     if view == "saved":
         render_saved_page(len(saved_leads))
-        _monitor_engine(cards=False)
-        return
-    if view == "monitoring":
-        ui_monitor.render_monitor_page()
-        _monitor_engine(cards=True)
         return
     render_search_page()
-    _monitor_engine(cards=False)
 
 
 def render_saved_page(count: int) -> None:
@@ -121,8 +132,7 @@ def _run_search_worker(q, cancel_evt, prompt, service, tf, cs, ce, sid,
     """Pipeline thread: pushes ('evt'|'done'|'cancelled'|'error', payload).
 
     ``structured_query`` (optional) short-circuits the LLM planning step — used
-    by keyword search mode (Gap 2). ``skip_tweet_ids`` + ``save`` are the
-    monitor-refresh knobs (only score new tweets; don't overwrite history).
+    by keyword search mode (Gap 2).
     """
     def cb(evt):
         if cancel_evt.is_set():
@@ -162,11 +172,7 @@ def _start_search_worker(
     save: bool = True,
     label: str = "Starting live search…",
 ) -> None:
-    """Reset the live status and spawn the pipeline thread.
-
-    Shared by the manual search flow AND monitor refreshes — monitor passes
-    ``skip_tweet_ids`` (score only new) + ``save=False`` (don't touch history).
-    """
+    """Reset the live status and spawn the pipeline thread."""
     st.session_state["search_log"] = []
     st.session_state["search_label"] = label
     st.session_state["cancel_search"] = cancel_evt
@@ -260,133 +266,8 @@ def _render_live_panel(q: queue.Queue, cancel_evt: threading.Event) -> None:
     _live_panel()
 
 
-def _monitor_engine(cards: bool = False) -> None:
-    """Background refresh scheduler — a run_every=5 fragment rendered on every
-    page (Gap 1, multi-monitor).
-
-    Each tick it:
-    1. Drains finished / stale refresh entries from ``_REFRESH_STATE``.
-    2. Spawns a worker thread for every monitor whose ``next_run`` is due
-       (active, not paused, not already in flight).
-    3. Optionally renders the monitor cards (live countdowns) when the user
-       is on the Monitoring page.
-
-    Worker threads write results straight to SQLite (never session_state), so
-    the UI picks them up on the next render. Delivery to Telegram happens
-    inside the worker — push works even when the web page isn't focused.
-    """
-    @st.fragment(run_every=5)
-    def _engine():
-        if st.session_state.get("running_search"):
-            return  # the live-panel fragment owns this window; try next tick
-        _drain_and_schedule()
-        if cards:
-            ui_monitor.render_monitor_cards()
-    _engine()
-
-
-def _drain_and_schedule() -> None:
-    """Clear finished/stale refresh entries and start due monitors."""
-    now = time.time()
-    for mid in list(_REFRESH_STATE):
-        state = _REFRESH_STATE[mid]
-        if state.get("done") or (now - state.get("started", now)) > _REFRESH_STALE_S:
-            del _REFRESH_STATE[mid]
-
-    monitors = cache_manager.get_monitors()
-    for mon in monitor_manager.due_monitors(monitors, now):
-        mid = mon["monitor_id"]
-        if mid in _REFRESH_STATE:
-            continue  # refresh already in flight
-        _REFRESH_STATE[mid] = {"started": now, "done": False}
-        threading.Thread(
-            target=_run_monitor_refresh, args=(mon,), daemon=True
-        ).start()
-
-
-def _run_monitor_refresh(monitor: dict) -> None:
-    """One monitor refresh: fetch + score ONLY new tweets, fold into the DB,
-    then push the new leads to Telegram when enabled. Best-effort — a failure
-    is logged and never crashes the scheduler."""
-    mid = monitor["monitor_id"]
-    started = time.time()
-    try:
-        inp = monitor.get("inputs") or {}
-        sq = (
-            build_keyword_structured_query(inp.get("prompt") or "")
-            if inp.get("keyword_mode") and inp.get("prompt")
-            else None
-        )
-        new_tweets = process_query(
-            inp.get("prompt") or "",
-            inp.get("service") or "",
-            timeframe=inp.get("timeframe") or "7d",
-            custom_start=inp.get("custom_start"),
-            custom_end=inp.get("custom_end"),
-            session_id=f"monitor-{mid}",
-            structured_query=sq,
-            skip_tweet_ids=set(monitor.get("seen_ids") or []),
-            save=False,
-        )
-        duration_s = round(time.time() - started, 1)
-        if new_tweets:
-            updated = monitor_manager.apply_refresh_results(
-                mid, new_tweets, fetch_count=len(new_tweets), duration_s=duration_s
-            )
-            if updated and updated.get("tg_enabled") and telegram_bot.is_configured():
-                # Telegram gets ONLY buyer-intent leads (seeking_help) — the
-                # user's explicit rule: everything else stays out of the chat.
-                buyers = [
-                    t for t in new_tweets
-                    if (t.intent_label or "").lower() == "seeking_help"
-                ]
-                if buyers:
-                    chat_ids = [u["chat_id"] for u in cache_manager.get_tg_users()]
-                    sent = telegram_bot.send_tweet_to_all(buyers, chat_ids)
-                    if sent:
-                        logger.info(f"Monitor {mid}: pushed {sent} buyer lead(s) to Telegram")
-    except Exception as e:  # noqa: BLE001 — monitor refresh is best-effort
-        logger.exception(f"Monitor refresh failed for {mid}: {e}")
-    finally:
-        _REFRESH_STATE.setdefault(mid, {})["done"] = True
-
-
-
-def _render_feed_only_view(info: dict) -> None:
-    """Show only a monitor's results feed — no search form.
-
-    Triggered by a monitor card's "View feed". The search inputs belong to the
-    monitor's Edit form on the Monitoring page, so showing the home form here
-    would be confusing. A caption identifies the monitor; "Back" returns.
-    """
-    st.caption(
-        f"Feed from monitor **{info.get('monitor', '')}** · "
-        f"{info.get('mode', '')} · timeframe {info.get('timeframe', '7d')}"
-    )
-    if st.button("← Back to Monitoring", key="back_from_feed"):
-        st.session_state.pop("viewing_feed", None)
-        st.session_state["view"] = "monitoring"
-        st.rerun(scope="app")
-    st.divider()
-    results = st.session_state.get("results")
-    if not results:
-        st.info("This monitor hasn't collected any new tweets yet.")
-        return
-    saved_ids = {t.tweet_id for t in get_saved_leads()}
-    feed_key = f"feed_v{st.session_state.get('feed_version', 0)}"
-    with st.container(key=feed_key):
-        render_results_feed(results, new_ids=st.session_state.get("new_ids"))
-
-
 def render_search_page() -> None:
     """Search form + staged pipeline + results feed (the home page)."""
-    # Feed-only mode: arrived via a monitor card's "View feed" — show just the
-    # results, no search form (the inputs live in the monitor's Edit form).
-    viewing_feed = st.session_state.get("viewing_feed")
-    if viewing_feed:
-        _render_feed_only_view(viewing_feed)
-        return
-
     # Apply any pending keyword fill from the niche chips BEFORE the widget
     # renders (Streamlit forbids modifying a widget key after it is created).
     _fill = st.session_state.pop("kw_fill", "")
@@ -449,81 +330,27 @@ def render_search_page() -> None:
             key="user_prompt",
             placeholder="e.g. people looking for someone to build an AI chatbot",
         )
+    # When the timeframe changes, snap "Max tweets to fetch" to the recommended
+    # value for that window (100/24h, 200/7d, 400/30d; custom keeps user choice).
     if keyword_mode:
         # Keyword mode is self-contained: the keywords ARE the service, so no
         # separate "What service do you sell?" field — effective_service falls
         # back to the keywords (app.py), giving the intent classifier exactly
         # the context it needs (config/prompts.py BATCH_*_PROMPT).
         service_description = ""
-        timeframe_label = st.selectbox(
-            "Lead Freshness (Timeframe)",
-            options=[
-                "🔥 Past 7 Days (Recommended)",
-                "⚡ Past 24 Hours",
-                "📅 Past 30 Days",
-                "⚙️ Custom Date Range...",
-            ],
-            index=0,
-            key="timeframe_select",
-        )
     else:
-        col_svc, col_tf = st.columns([1.6, 1.4])
-        with col_svc:
-            service_description = st.text_input(
-                "What service do you sell?",
-                key="service_description",
-                placeholder="e.g. custom AI workflows and automation",
-            )
-        with col_tf:
-            timeframe_label = st.selectbox(
-                "Lead Freshness (Timeframe)",
-                options=[
-                    "🔥 Past 7 Days (Recommended)",
-                    "⚡ Past 24 Hours",
-                    "📅 Past 30 Days",
-                    "⚙️ Custom Date Range...",
-                ],
-                index=0,
-                key="timeframe_select",
-            )
+        service_description = st.text_input(
+            "What service do you sell?",
+            key="service_description",
+            placeholder="e.g. custom AI workflows and automation",
+        )
 
+    # Every search pulls the freshest results the API allows — no manual
+    # timeframe or tweet-count controls. The crawler pages until the API's
+    # cursor runs out (~2-3 pages / up to ~55 unique tweets per query).
+    tf = None
     custom_start = None
     custom_end = None
-    if timeframe_label == "⚙️ Custom Date Range...":
-        from datetime import datetime, timedelta, timezone
-
-        col_d1, col_d2 = st.columns(2)
-        with col_d1:
-            custom_start = st.date_input(
-                "From Date",
-                value=datetime.now(timezone.utc).date() - timedelta(days=7),
-                key="custom_start_date",
-            )
-        with col_d2:
-            custom_end = st.date_input(
-                "To Date",
-                value=datetime.now(timezone.utc).date(),
-                key="custom_end_date",
-            )
-
-    tf_map = {
-        "🔥 Past 7 Days (Recommended)": "7d",
-        "⚡ Past 24 Hours": "24h",
-        "📅 Past 30 Days": "30d",
-        "⚙️ Custom Date Range...": "custom",
-    }
-    timeframe_val = tf_map.get(timeframe_label, "7d")
-
-    # Validate custom range BEFORE spending quota on a doomed search.
-    dates_ok = True
-    if (
-        timeframe_val == "custom"
-        and custom_start
-        and custom_end
-        and custom_start > custom_end
-    ):
-        st.error("From date must be on or before To date.")
-        dates_ok = False
 
     # First-run guidance (NATURAL-LANGUAGE mode only): three proven niches,
     # one click to fill the box. Keyword mode has its own chips above — showing
@@ -583,16 +410,14 @@ def render_search_page() -> None:
     if running and not user_prompt.strip():
         st.warning("Enter a search prompt first.")
         st.session_state["running_search"] = False
-    elif running and not dates_ok:
-        st.session_state["running_search"] = False
 
     # --- Search flow: manual search ---
-    if st.session_state.get("running_search") and user_prompt.strip() and dates_ok:
+    if st.session_state.get("running_search") and user_prompt.strip():
         cancel_evt = threading.Event()
         q: queue.Queue = queue.Queue()
         _start_search_worker(
             q, cancel_evt, user_prompt.strip(), effective_service,
-            timeframe_val, custom_start, custom_end,
+            None, None, None,
             st.session_state["session_id"],
             keyword_sq=kw_sq,
         )
@@ -611,34 +436,9 @@ def render_search_page() -> None:
         feed_key = f"feed_v{st.session_state.get('feed_version', 0)}"
         with st.container(key=feed_key):
             render_results_feed(results, new_ids=st.session_state.get("new_ids"))
-        # Bridge to the Monitoring page: turn this search into an auto-monitor
-        # (opens the new-monitor form pre-filled with the current inputs).
-        if not st.session_state.get("running_search"):
-            if st.button(
-                "🛰️ Watch this query — auto-monitor + Telegram push",
-                key="watch_query_btn",
-            ):
-                st.session_state["monitor_form"] = {
-                    "mode": "new",
-                    "form_id": uuid.uuid4().hex,
-                    "prefill": {
-                        "name": user_prompt.strip()[:40],
-                        "inputs": {
-                            "prompt": user_prompt.strip(),
-                            "service": effective_service,
-                            "timeframe": timeframe_val,
-                            "custom_start": str(custom_start) if custom_start else None,
-                            "custom_end": str(custom_end) if custom_end else None,
-                            "keyword_mode": keyword_mode,
-                        },
-                    },
-                }
-                st.session_state["view"] = "monitoring"
-                st.rerun(scope="app")
     elif not st.session_state.get("last_search_failed"):
         st.info(
-            "No relevant tweets found in this window. Try a wider timeframe "
-            "or rephrase the search."
+            "No relevant tweets found. Try rephrasing the search."
         )
 
 

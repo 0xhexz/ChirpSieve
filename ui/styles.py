@@ -53,7 +53,7 @@ _CSS_TEMPLATE = Template("""
 <style>
     /* Restore Streamlit's system header — it carries the sidebar toggle
        (hamburger) + app menu, which the user needs to open/close the
-       sidebar (Starred, Search History/archive, Stats, Monitoring).
+       sidebar (Starred, Search History/archive, Stats).
        Style it to match the theme instead of the native dark bar. */
     header[data-testid="stHeader"] {
         background: $SURFACE !important;
@@ -442,7 +442,7 @@ _CSS_TEMPLATE = Template("""
 
 
 def inject_css() -> None:
-    """Inject theme-aware CSS. Mode comes from session (default: dark)."""
-    mode = "light" if st.session_state.get("light_mode") else "dark"
+    """Inject theme-aware CSS. Mode comes from session (default: light)."""
+    mode = "light" if st.session_state.get("light_mode", True) else "dark"
     css = _CSS_TEMPLATE.safe_substitute(_THEMES[mode])
     st.markdown(css, unsafe_allow_html=True)

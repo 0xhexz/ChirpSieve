@@ -20,3 +20,4 @@ evals/probe_logs/
 .verify*.py
 .verify*.py
 .dlg_repro.py
+.streamlit/secrets.toml

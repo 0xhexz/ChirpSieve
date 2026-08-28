@@ -13,6 +13,8 @@ imports (AGENT.md Rule 3).
 """
 
 import logging
+import threading
+import time
 
 from config import settings
 from config.prompts import INTENT_CLASSIFICATION_PROMPT
@@ -102,6 +104,7 @@ def classify_tweet(tweet: NormalizedTweet, service_description: str) -> TweetAna
     )
     try:
         client = get_llm_client()
+        _throttle_llm()
         # Prefer structured parse if supported by mock / client
         if (
             hasattr(client, "beta")
@@ -131,7 +134,21 @@ def classify_tweet(tweet: NormalizedTweet, service_description: str) -> TweetAna
         parsed = TweetAnalysis.model_validate_json(cleaned)
         return parsed
     except Exception as e:
-        logger.exception(f"classify_tweet failed for tweet {tweet.tweet_id}: {e}")
+        # 429 rate limits are transient — retry with backoff instead of
+        # silently downgrading the tweet to irrelevant (which empties the
+        # feed of genuine buyers on busy keys).
+        if _is_rate_limit(e):
+            logger.warning(
+                f"classify_tweet 429 for {tweet.tweet_id}; retrying with backoff…"
+            )
+            try:
+                return _classify_with_retry(
+                    tweet, prompt, client, _MAX_RETRY_ATTEMPTS
+                )
+            except Exception as retry_err:  # noqa: BLE001
+                logger.exception(f"classify_tweet retry failed for {tweet.tweet_id}: {retry_err}")
+        else:
+            logger.exception(f"classify_tweet failed for tweet {tweet.tweet_id}: {e}")
         return TweetAnalysis(
             intent="irrelevant", confidence=0.0, relevance_score=0, reasoning=""
         )
@@ -147,6 +164,66 @@ import json
 
 
 from unittest.mock import MagicMock
+
+# ---------------------------------------------------------------------------
+# Global LLM rate limiter.
+# The provider (api.b.ai / Stealth etc.) rate-limits per minute; firing many
+# concurrent calls (classify uses 6 worker threads) instantly trips a 429.
+# We therefore serialize EVERY LLM call through one lock with a 2s minimum
+# spacing — cheaper and more reliable than retrying after the fact.
+# ---------------------------------------------------------------------------
+_LLM_CALL_LOCK = threading.Lock()
+_LAST_LLM_CALL_TS = 0.0
+_LLM_MIN_INTERVAL_S = 2.0  # one LLM call every ≥2s, process-wide
+
+
+def _throttle_llm() -> None:
+    """Block until at least `_LLM_MIN_INTERVAL_S` since the previous LLM call."""
+    global _LAST_LLM_CALL_TS
+    with _LLM_CALL_LOCK:
+        now = time.monotonic()
+        wait = _LLM_MIN_INTERVAL_S - (now - _LAST_LLM_CALL_TS)
+        if wait > 0:
+            time.sleep(wait)
+        _LAST_LLM_CALL_TS = time.monotonic()
+
+
+# Rate-limit retry policy: transient 429s get a few retries — each retry
+# waits a FIXED 2 seconds before trying again (no exponential backoff).
+_MAX_RETRY_ATTEMPTS = 4
+_RETRY_DELAY_S = 2.0
+
+
+def _is_rate_limit(err: Exception) -> bool:
+    """True for OpenAI-style 429 rate-limit errors (incl. wrapped)."""
+    if "429" in str(err):
+        return True
+    name = type(err).__name__.lower()
+    return "ratelimit" in name or "rate limit" in name
+
+
+def _classify_with_retry(tweet, prompt, client, attempts: int) -> TweetAnalysis:
+    """Retry a rate-limited classification call — fixed 2s delay between retries."""
+    import time as _time
+
+    last_err: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            _throttle_llm()
+            completion = client.chat.completions.create(
+                model=settings.LLM_MODEL,
+                messages=[{"role": "user", "content": prompt}],
+                response_format={"type": "json_object"},
+            )
+            content = completion.choices[0].message.content or "{}"
+            cleaned = _clean_json_str(content)
+            return TweetAnalysis.model_validate_json(cleaned)
+        except Exception as e:  # noqa: BLE001
+            last_err = e
+            if not _is_rate_limit(e):
+                raise
+            _time.sleep(_RETRY_DELAY_S)
+    raise last_err if last_err else RuntimeError("retry exhausted")
 
 def classify_tweets_batch(
     tweets: list[NormalizedTweet],
@@ -196,10 +273,28 @@ def classify_tweets_batch(
 
     try:
         client = get_llm_client()
-        completion = client.chat.completions.create(
-            model=settings.LLM_MODEL,
-            messages=[{"role": "user", "content": prompt}],
-        )
+        # Retry transient 429s at the batch level before degrading to 8
+        # individual single-tweet calls (which each also retry).
+        completion = None
+        last_err: Exception | None = None
+        for attempt in range(_MAX_RETRY_ATTEMPTS):
+            try:
+                _throttle_llm()
+                completion = client.chat.completions.create(
+                    model=settings.LLM_MODEL,
+                    messages=[{"role": "user", "content": prompt}],
+                )
+                break
+            except Exception as e:  # noqa: BLE001
+                last_err = e
+                if not _is_rate_limit(e):
+                    raise
+                if attempt < _MAX_RETRY_ATTEMPTS - 1:
+                    import time as _time
+
+                    _time.sleep(_RETRY_DELAY_S)
+        if completion is None:
+            raise last_err if last_err else RuntimeError("batch retry exhausted")
         content = completion.choices[0].message.content or "[]"
         content = content.strip()
         if content.startswith("```json"):

@@ -63,7 +63,6 @@ def render_tweet_card(tweet: NormalizedTweet, is_saved: bool = False,
     Shows the score badge, an intent chip (Buyer / Chat), author line,
     content, engagement/timestamp meta, the AI note, and an X link.
     The star bookmark button sits INSIDE the card frame, top-right.
-    ``is_new`` (monitor refresh) adds a 🆕 NEW chip next to the badge.
 
     Args:
         tweet: The scored tweet to render.
@@ -211,8 +210,8 @@ def render_saved_view(saved: list[NormalizedTweet]) -> None:
 def render_results_feed(tweets: list[NormalizedTweet], new_ids: set[str] | None = None) -> None:
     """Render the filter/export row and the scored tweet cards.
 
-    ``new_ids`` (monitor mode) marks cards that arrived in the latest refresh
-    with a 🆕 NEW chip — never persisted, purely a UI hint.
+    ``new_ids`` marks cards that arrived in the latest search with a 🆕 NEW
+    chip — never persisted, purely a UI hint.
 
     NOTE: deliberately NOT a @st.fragment. The star toggle inside calls
     st.rerun() (scope="app") regardless, so the fragment provided no

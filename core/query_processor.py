@@ -337,6 +337,7 @@ def process_query(
     structured_query: StructuredQuery | None = None,
     skip_tweet_ids: set[str] | None = None,
     save: bool = True,
+    max_tweets: int | None = None,
 ) -> list[NormalizedTweet]:
     """Run the full search pipeline for a user prompt with timeframe filtering.
 
@@ -438,7 +439,7 @@ def process_query(
     structured_query.until_date = until_date
 
     # 4. Fetch tweets from TwtAPI (auth/network failures raise SearchError).
-    tweets = fetch_for_query(structured_query)
+    tweets = fetch_for_query(structured_query, max_tweets=max_tweets)
     # Monitor refresh: drop tweets already classified so the LLM only scores
     # genuinely NEW posts (the essential cost guard — docs/DEEP_RESEARCH_MONITOR_MODE.md).
     if skip_tweet_ids:

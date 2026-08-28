@@ -646,7 +646,6 @@ These features will not be in v1.0 but can be added later:
 | Feature | Description | Difficulty |
 |---|---|---|
 | **Email/Slack Alerts** | Auto-notify when new matching tweets appear | Medium |
-| **Scheduled Monitoring** | Run automatic searches every hour | Medium |
 | **Multi-platform** | Monitor LinkedIn and Reddit as well | Hard |
 | **Saved Lead Lists** | Save and bookmark favorite posts | Easy |
 | **Chrome Extension** | AI suggestions while browsing X.com | Hard |

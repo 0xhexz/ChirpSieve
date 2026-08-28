@@ -25,13 +25,6 @@ TWTAPI_KEY = os.getenv("TWTAPI_KEY")
 TWTAPI_BASE_URL = "https://www.twtapi.com/api-proxy/api/v1/twitter/Search"
 TWTAPI_TIMEOUT = 10  # seconds
 
-# Telegram delivery (auto-monitoring page). Only the bot TOKEN is a secret and
-# stays in the environment; recipient chat ids are managed from the UI and
-# persisted in SQLite (tg_users table).
-TG_BOT_TOKEN = (os.getenv("TG_BOT_TOKEN") or "").strip()
-TG_API_BASE = "https://api.telegram.org"
-TG_MSG_MAX_LEN = 4000  # Telegram hard cap per message
-
 # App settings
 # NOTE: TwtAPI itself caps a single search at ~50 results — this is the
 # source's constraint, not ours. Recall is gained through BETTER KEYWORDS

@@ -262,8 +262,8 @@ def fetch_tweets_twtapi(
             # Check if we've traversed far enough in time
             if since_dt:
                 norm_page = normalize_twtapi_response(raw_items)
-                oldest_dt = min((t.created_at for t in norm_page), default=datetime.now(timezone.utc))
-                if oldest_dt <= since_dt:
+                newest_dt = max((t.created_at for t in norm_page), default=datetime.now(timezone.utc))
+                if newest_dt < since_dt:
                     logger.debug("Reached timeframe boundary %s on page %d. Stopping pagination.", since_date, page)
                     break
 
@@ -471,7 +471,7 @@ import re
 
 def deduplicate_and_sort_tweets(
     tweets: list[NormalizedTweet],
-    max_per_author: int = 1,
+    max_per_author: int | None = None,
     max_age_days: int | None = 180,
     since_date: str | None = None,
     until_date: str | None = None,
@@ -481,7 +481,8 @@ def deduplicate_and_sort_tweets(
     1. Filters tweets matching exact timeframe / date range if provided.
     2. Filters out ancient/stale tweets (e.g. older than max_age_days) when recent ones exist.
     3. Sorts tweets chronologically (newest first).
-    4. Limits multiple tweets from the same author to `max_per_author` (default 1).
+    4. Limits multiple tweets from the same author to `max_per_author`
+       (default None = no per-author cap, so the full API payload is kept).
     5. Removes identical copy-paste spam templates across bot accounts.
     """
     if not tweets:
@@ -535,9 +536,10 @@ def deduplicate_and_sort_tweets(
         if fp and fp in seen_fingerprints:
             continue
 
-        # Limit tweets per single author
-        if seen_authors.get(author, 0) >= max_per_author:
-            continue
+        # Limit tweets per single author (None = keep all from the API)
+        if max_per_author is not None:
+            if seen_authors.get(author, 0) >= max_per_author:
+                continue
 
         seen_authors[author] = seen_authors.get(author, 0) + 1
         if fp:
@@ -547,23 +549,31 @@ def deduplicate_and_sort_tweets(
     return unique
 
 
-def fetch_for_query(sq: StructuredQuery) -> list[NormalizedTweet]:
+def fetch_for_query(sq: StructuredQuery, max_tweets: int | None = None) -> list[NormalizedTweet]:
     """Fetch, normalize, deduplicate and recency-sort tweets for a StructuredQuery via TwtAPI.
 
     Builds the query string, queries TwtAPI, normalizes the response, and removes duplicates.
 
     Args:
         sq: The structured query produced by the LLM.
+        max_tweets: Optional safety ceiling in TWEET COUNT (e.g. 100). Converted
+            to a page ceiling (max_results per page) for the crawler; None keeps
+            the automatic timeframe-based scaling.
 
     Returns:
         A list of unique NormalizedTweet objects (empty if the fetch fails).
     """
     query = build_query_string(sq)
+    max_pages: int | None = None
+    if max_tweets:
+        per_page = max(1, settings.MAX_TWEETS_PER_SEARCH)
+        max_pages = max(1, -(-max_tweets // per_page))  # ceil division
     raw = fetch_tweets_twtapi(
         query,
         max_results=settings.MAX_TWEETS_PER_SEARCH,
         since_date=sq.since_date,
         until_date=sq.until_date,
+        max_pages=max_pages,
     )
     tweets = normalize_twtapi_response(raw)
 
