@@ -46,6 +46,12 @@ sidebar), where you can reload or delete it any time.
 
 ## Setup
 
+> 📖 **Full beginner guide:** [`docs/SETUP_GUIDE.md`](./docs/SETUP_GUIDE.md)
+> — step-by-step for non-developers.
+>
+> 🚀 **Deployment options:** [`docs/HOSTING.md`](./docs/HOSTING.md)
+> — Docker, Streamlit Cloud, and self-hosting.
+
 ```bash
 # 1. Clone
 git clone <your-repo-url> ChirpSieve

@@ -73,8 +73,9 @@ _CSS_TEMPLATE = Template("""
         fill: $TEXT !important;
     }
 
-    /* Hide the Streamlit Deploy button — users deploy via Docker/GitHub only */
-    [data-testid="stDeployButton"] { display: none !important; }
+    /* Hide the 3-dot menu (⋮) and Deploy button — pure search tool, no deploy */
+    [data-testid="stMainMenuButton"] { display: none !important; }
+    [data-testid="stAppDeployButton"] { display: none !important; }
     header[data-testid="stHeader"] button:hover,
     header[data-testid="stHeader"] [data-testid="stSidebarCollapseButton"]:hover,
     header[data-testid="stHeader"] [data-testid="stMainMenuButton"]:hover {
